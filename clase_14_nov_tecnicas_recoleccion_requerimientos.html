@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 14 de noviembre — Técnicas de recolección de requerimientos</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .support-logo { height: 58px; width: auto; float: right; margin-left: 1rem; }
+  figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--guinda); color: var(--white); border-radius: var(--radius-lg); padding: .8rem 1rem; text-align: center; }
+  .kpi .n { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+  .kpi .l { font-family: var(--font-ui); font-size: .76rem; opacity: .85; display: block; margin-top: .3rem; }
+  .kpi.alt { background: #8a3a74; }
+
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+  .col { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem; }
+  .col h4 { margin: 0 0 .6rem; font-family: var(--font-ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--guinda-dark); }
+  .col.done { border-top: 4px solid #2e7d4f; } .col.prog { border-top: 4px solid #e0a400; } .col.todo { border-top: 4px solid var(--border-strong); }
+  .tk { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--guinda); border-radius: var(--radius-md); padding: .65rem .8rem; margin-bottom: .5rem; font-size: .88rem; line-height: 1.45; box-shadow: var(--shadow-sm); }
+  .tk b { display: block; color: var(--ink); }
+  .tk .pt { display: inline-block; margin-top: .3rem; background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: 999px; padding: .1rem .6rem; font-family: var(--font-ui); font-size: .74rem; font-weight: 700; color: var(--guinda-dark); }
+  .tk .st { font-family: var(--font-ui); font-size: .76rem; color: var(--ink-muted); display: block; margin-top: .2rem; }
+  .epic { background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: var(--radius-md); padding: .6rem 1rem; font-family: var(--font-ui); font-size: .88rem; color: var(--guinda-dark); margin-bottom: .8rem; }
+  .epic strong { text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; margin-right: .5rem; color: var(--guinda-mid); }
+
+  .qs { list-style: none; padding: 0; margin: 1rem 0; counter-reset: q; }
+  .qs > li { counter-increment: q; background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.2rem 1rem 3.6rem; margin-bottom: .8rem; position: relative; box-shadow: var(--shadow-sm); }
+  .qs > li::before { content: counter(q); position: absolute; left: 1rem; top: 1rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--guinda); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-weight: 700; }
+  .qs .qt { font-size: 1rem; line-height: 1.55; color: var(--ink); margin: 0 0 .6rem; }
+  .qs details summary { cursor: pointer; font-family: var(--font-ui); font-weight: 600; font-size: .85rem; color: var(--guinda); }
+  .qs details .ans { margin-top: .5rem; padding: .7rem 1rem; background: var(--white); border-left: 4px solid var(--guinda); border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: .93rem; line-height: 1.55; color: var(--ink-secondary); }
+
+  .cert { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .cert .cn { font-family: var(--font-ui); font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--guinda-mid); font-weight: 700; }
+  .cert .ct { font-size: 1.02rem; line-height: 1.6; margin: .3rem 0 .8rem; color: var(--ink); }
+  .cert .opt { display: block; width: 100%; text-align: left; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: .7rem .95rem; margin-bottom: .45rem; font-size: .95rem; line-height: 1.5; cursor: pointer; font-family: var(--font-body); color: var(--ink); }
+  .cert .opt:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .cert .opt.good { border-color: #2e7d4f; background: #e9f7ee; }
+  .cert .opt.bad { border-color: #c0392b; background: #fdecec; }
+  .cert .exp { display: none; margin-top: .5rem; font-size: .9rem; line-height: 1.6; color: var(--ink-secondary); background: var(--white); border-left: 4px solid var(--guinda); padding: .7rem 1rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+  .cert.done .exp { display: block; }
+
+  .req { background: var(--white); border: 2px dashed var(--guinda); border-radius: var(--radius-lg); padding: .9rem 1.2rem; margin: 1rem 0; }
+  .req .who { font-family: var(--font-ui); font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--guinda-mid); font-weight: 700; }
+  .req p { margin: .3rem 0 0; font-size: .98rem; line-height: 1.55; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+  .pb .tk { display: flex; gap: .7rem; align-items: flex-start; }
+  .pb .rk { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--guinda); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-weight: 700; font-size: .8rem; }
+  .col.lock { border-top: 4px solid var(--guinda); }
+  .col.free { border-top: 4px solid #e0a400; }
+  .col .sub { font-family: var(--font-ui); font-size: .76rem; color: var(--ink-muted); margin: -.3rem 0 .6rem; display: block; }
+
+  .notes { margin: .5rem 0 0; padding-left: 1.2rem; font-size: .93rem; line-height: 1.6; }
+  .story b { font-weight: 400; font-style: italic; }
+  .story .ttl { display: block; font-family: var(--font-ui); font-style: normal; font-weight: 700; font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--guinda-mid); margin-bottom: .25rem; }
+
+  .plan { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin: 1rem 0; }
+  .plan .it { display: flex; align-items: center; gap: .7rem; background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--guinda); border-radius: var(--radius-md); padding: .55rem .8rem; margin-bottom: .45rem; font-size: .92rem; cursor: pointer; }
+  .plan .it input { accent-color: var(--guinda); width: 1.1rem; height: 1.1rem; flex: none; }
+  .plan .it .nm { flex: 1; line-height: 1.4; }
+  .plan .it .nm small { display: block; font-family: var(--font-ui); font-size: .74rem; color: var(--ink-muted); }
+  .plan .it .pt { background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: 999px; padding: .1rem .65rem; font-family: var(--font-ui); font-size: .76rem; font-weight: 700; color: var(--guinda-dark); }
+  .meter { height: 18px; background: var(--white); border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; margin: .7rem 0 .4rem; position: relative; }
+  .meter .fill { height: 100%; width: 0; background: #2e7d4f; transition: width .25s, background .25s; }
+  .meter .line { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+  .plan .msg { font-family: var(--font-ui); font-size: .88rem; font-weight: 700; padding: .5rem .85rem; border-radius: var(--radius-md); }
+  .plan .msg.ok { background: #e9f7ee; color: #1f6b3d; border: 1px solid #2e7d4f; } .plan .msg.warn { background: #fff4d6; color: #7a5600; border: 1px solid #e0a400; } .plan .msg.bad { background: #fdecec; color: #a52a1f; border: 1px solid #c0392b; }
+
+  .sortq { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem 1.1rem; margin-bottom: .6rem; }
+  .sortq p { margin: 0 0 .5rem; font-size: .95rem; line-height: 1.55; }
+  .sortq .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sortq button { font-family: var(--font-ui); font-size: .82rem; font-weight: 600; background: var(--white); border: 1.5px solid var(--border-strong); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; color: var(--ink-secondary); }
+  .sortq button:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .sortq .fb { font-family: var(--font-ui); font-size: .84rem; margin-top: .45rem; }
+  .sortq.ok { border-color: #2e7d4f; background: #e9f7ee; } .sortq.no { border-color: #c0392b; background: #fdecec; }
+  .sortq .fb.ok { color: #1f6b3d; } .sortq .fb.no { color: #a52a1f; }
+  .storycard { background: var(--white); border: 2px dashed var(--guinda); border-radius: var(--radius-lg); padding: .8rem 1.2rem; margin: 1rem 0 .6rem; font-size: .98rem; line-height: 1.55; }
+  .storycard .who { font-family: var(--font-ui); font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--guinda-mid); font-weight: 700; }
+  .plan h5 { margin: 0 0 .5rem; font-family: var(--font-ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--guinda-dark); }
+  .plan h5 span { display: block; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink-muted); font-size: .76rem; margin-top: .1rem; }
+
+  .rv { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem 1.1rem; margin-bottom: .6rem; }
+  .rv .hd { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; margin-bottom: .4rem; }
+  .rv .hd b { font-size: .98rem; }
+  .rv .hd .pt { background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: 999px; padding: .1rem .65rem; font-family: var(--font-ui); font-size: .76rem; font-weight: 700; color: var(--guinda-dark); white-space: nowrap; }
+  .rv .st { font-size: .88rem; line-height: 1.5; color: var(--ink-secondary); }
+  .rv .st em { font-style: normal; font-weight: 700; font-family: var(--font-ui); font-size: .78rem; }
+  .rv .yes { color: #1f6b3d; } .rv .not { color: #a52a1f; }
+  .rv .row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+  .rv button { font-family: var(--font-ui); font-size: .82rem; font-weight: 600; background: var(--white); border: 1.5px solid var(--border-strong); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; color: var(--ink-secondary); }
+  .rv button:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .rv .fb { font-family: var(--font-ui); font-size: .84rem; margin-top: .45rem; }
+  .rv.ok { border-color: #2e7d4f; background: #e9f7ee; } .rv.no { border-color: #c0392b; background: #fdecec; }
+  .rv .fb.ok { color: #1f6b3d; } .rv .fb.no { color: #a52a1f; }
+
+  .track { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .track { grid-template-columns: repeat(2, 1fr); } }
+  .track .s { background: var(--white); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: .6rem .7rem; font-size: .86rem; line-height: 1.4; text-align: center; }
+  .track .s b { display: block; color: var(--guinda-dark); font-family: var(--font-ui); font-size: .84rem; }
+  .track .s .tg { display: inline-block; margin-top: .3rem; font-family: var(--font-ui); font-size: .7rem; font-weight: 700; letter-spacing: .06em; border-radius: 999px; padding: 0 .55rem; background: var(--guinda-light); border: 1px solid #D8A8BA; color: var(--guinda-dark); }
+  .track .s.now { background: var(--guinda); border-color: var(--guinda); color: var(--white); }
+  .track .s.now b { color: var(--white); } .track .s.now .tg { background: var(--white); }
+  .src { font-family: var(--font-ui); font-size: .74rem; color: var(--ink-muted); line-height: 1.5; margin-top: .4rem; }
+
+  .proc { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin: 1rem 0 .6rem; }
+  @media (max-width: 800px) { .proc { grid-template-columns: repeat(2, 1fr); } }
+  .proc button { font-family: var(--font-ui); font-size: .76rem; font-weight: 600; line-height: 1.3; background: var(--off-white); border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); padding: .55rem .4rem; cursor: pointer; color: var(--ink-secondary); text-align: center; }
+  .proc button .n { display: block; font-size: 1.1rem; color: var(--guinda); font-weight: 700; }
+  .proc button.on { background: var(--guinda); color: var(--white); border-color: var(--guinda); }
+  .proc button.on .n { color: var(--white); }
+  .panel { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.3rem; }
+  .panel h4 { margin: 0 0 .3rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--guinda); }
+  .panel .en { font-family: var(--font-ui); font-size: .76rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .08em; }
+  .io { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: .6rem; }
+  @media (max-width: 700px) { .io { grid-template-columns: 1fr; } }
+  .io div { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .6rem .8rem; font-size: .88rem; line-height: 1.5; }
+  .io b { display: block; font-family: var(--font-ui); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--guinda-mid); margin-bottom: .2rem; }
+
+  .clock { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .5rem .8rem; margin: .8rem 0; font-family: var(--font-ui); font-size: .85rem; color: var(--ink-secondary); }
+  .clock .t { font-size: 1.4rem; font-weight: 700; color: var(--guinda); min-width: 4.2rem; font-variant-numeric: tabular-nums; }
+  .clock button, .navb button { font-family: var(--font-ui); font-size: .8rem; font-weight: 600; background: var(--off-white); border: 1.5px solid var(--border-strong); border-radius: 999px; padding: .35rem .85rem; cursor: pointer; color: var(--guinda); }
+  .clock button:hover, .navb button:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .navb button:disabled { opacity: .4; cursor: default; }
+  .navb { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .8rem; font-family: var(--font-ui); font-size: .8rem; color: var(--ink-muted); }
+  .hito .say { background: var(--white); border-left: 4px solid var(--guinda); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: .6rem .9rem; margin-top: .6rem; font-size: .93rem; line-height: 1.6; }
+  .hito .say b, .hito .key b { display: block; font-family: var(--font-ui); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--guinda-mid); margin-bottom: .15rem; }
+  .hito .key { background: #fdf4e3; border: 1px solid #e8cf9c; border-radius: var(--radius-md); padding: .6rem .9rem; margin-top: .6rem; font-size: .95rem; }
+  .hito ul { margin: .3rem 0 0; padding-left: 1.2rem; line-height: 1.6; font-size: .92rem; }
+  .hito .ask { margin-top: .6rem; font-size: .92rem; }
+  .hito .ask summary { cursor: pointer; font-family: var(--font-ui); font-weight: 600; font-size: .85rem; color: var(--guinda); }
+  .hito .ask .ans { margin-top: .4rem; padding: .5rem .8rem; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .proc.nine { grid-template-columns: repeat(9, 1fr); }
+  @media (max-width: 900px) { .proc.nine { grid-template-columns: repeat(3, 1fr); } }
+  .proc button.hoy { border-color: #e0a400; }
+  .rol { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .6rem 0; }
+  .rol th, .rol td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: left; vertical-align: top; line-height: 1.5; }
+  .rol th { background: var(--off-white); font-family: var(--font-ui); font-size: .76rem; letter-spacing: .05em; text-transform: uppercase; color: var(--guinda); }
+  @media (max-width: 600px) { .rol th, .rol td { padding: .35rem .4rem; font-size: .82rem; } }
+  .tpl { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; background: var(--off-white); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: .6rem .8rem; margin: .4rem 0; overflow-wrap: anywhere; }
+  .dlg p { margin: .35rem 0; font-size: .92rem; line-height: 1.55; }
+  .dlg b { color: var(--guinda); }
+  .gen label { display: block; font-family: var(--font-ui); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--guinda-mid); margin: .8rem 0 .25rem; }
+  .gen textarea, .gen input[type=text] { width: 100%; box-sizing: border-box; font-family: var(--font-body); font-size: .93rem; padding: .5rem .7rem; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); background: var(--white); color: var(--ink); line-height: 1.5; }
+  .gen textarea { min-height: 4.2rem; resize: vertical; }
+  .gen .acts { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .gen .acts button { font-family: var(--font-ui); font-size: .85rem; font-weight: 600; background: var(--guinda); color: var(--white); border: 0; border-radius: 999px; padding: .5rem 1.1rem; cursor: pointer; }
+  .gen .acts button.alt { background: var(--off-white); color: var(--guinda); border: 1.5px solid var(--border-strong); }
+  #fichaOut { display: none; }
+  @media print { .site-header, .class-hero, .site-footer, section:not(#tallerSec) { display: none !important; } #tallerSec .gen, #tallerSec .acts, #tallerSec p, #tallerSec h2 { display: none !important; } #fichaOut { display: block !important; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo-wrap"><img src="imagen1.png" alt="Mixtle, mascota del IEDEP"></div>
+  <div class="header-text">
+    <span class="inst-name">Instituto de Educación Digital del Estado de Puebla</span>
+    <span class="doc-title">Clase — Licenciatura en Sistemas Computacionales</span>
+  </div>
+</header>
+
+<section class="class-hero">
+  <span class="class-label">Unidad 2 · Subtema 2.1 · Sábado 14 de noviembre de 2026</span>
+  <h1>Escuchar al cliente: entrevistas y observación directa</h1>
+  <span class="class-subtitle">Con el proyecto ya en marcha en Jira, hoy aprendemos a obtener bien lo que el cliente necesita, para llenar el backlog con épicas e historias que valgan la pena. Incluye un recuento de todo lo avanzado hasta hoy.</span>
+  <div class="meta-row">
+    <div class="meta-item">Programa educativo<span>Lic. en Sistemas Computacionales</span></div>
+    <div class="meta-item">Asignatura<span>Ingeniería de Software I</span></div>
+    <div class="meta-item">Fecha<span>Sábado 14 de noviembre de 2026</span></div>
+  </div>
+</section>
+
+<div class="page-wrapper">
+
+  <section class="section">
+    <h2 class="section-title">Dónde estamos hoy</h2>
+    <div class="concept-box">
+      <img class="support-logo" src="imagen2.png" alt="Mixtle, mascota de apoyo del IEDEP">
+      <span class="concept-title">De Scrum a la Unidad 2</span>
+      <p>La Unidad 1 nos enseñó <strong>cómo se trabaja</strong>: la mentalidad ágil, los roles, las ceremonias, Jira y las métricas. Ya certificamos ese conocimiento y el proyecto está <strong>en marcha en Jira</strong>. Ahora empieza la Unidad 2, que responde otra pregunta: <strong>¿qué vamos a construir?</strong> Y la respuesta no la inventamos: la obtenemos del cliente. De eso se trata hoy.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="n">4</div><span class="l">subtemas de la Unidad 1 cubiertos (1.1 a 1.4)</span></div>
+      <div class="kpi"><div class="n">1</div><span class="l">certificación SFC presentada</span></div>
+      <div class="kpi"><div class="n">1</div><span class="l">proyecto real en marcha en Jira (app de tareas)</span></div>
+      <div class="kpi alt"><div class="n">2.1</div><span class="l">subtema de hoy: técnicas de recolección</span></div>
+    </div>
+    <p>Tres momentos para hoy: primero un <strong>recuento</strong> de lo avanzado, a cargo de un compañero; después el <strong>tema 2.1</strong>; y al final un <strong>taller</strong> donde prepararán la entrevista con su cliente.</p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Bloque 1 · Recuento: lo que llevamos hasta hoy</h2>
+    <p class="text-muted" style="margin-top:0">Este bloque lo expone un compañero al resto del grupo, para que quien se haya rezagado se ponga al día y quien ya iba al corriente repase. Dura unos <strong>12 a 15 minutos</strong>.</p>
+
+    <div class="concept-box">
+      <span class="concept-title">Guía para quien expone</span>
+      <p><strong>1. Abre (30 segundos):</strong> «Vamos a recorrer lo que hemos visto, en el orden en que lo vimos, y al final veremos en qué punto del proyecto estamos.» <strong>2. Un hito por turno:</strong> toca cada número, lee la idea clave y explícala con tus palabras usando «qué decir» como apoyo, sin leerlo textual. <strong>3. Pregunta antes de responder:</strong> haz la pregunta al grupo y espera una respuesta antes de abrir la solución. <strong>4. Cierra (1 minuto):</strong> une todo con el proyecto: cada hito es una pieza de lo que ya estamos usando en Jira.</p>
+    </div>
+
+    <div class="clock">
+      <span>Cronómetro de la exposición</span>
+      <span class="t" id="clkT">00:00</span>
+      <button type="button" id="clkGo">Iniciar</button>
+      <button type="button" id="clkRst">Reiniciar</button>
+      <span id="clkMsg" style="color:var(--ink-muted)">Meta: unos 12 minutos</span>
+    </div>
+
+    <div class="proc nine" id="hitoBtns"></div>
+    <div class="panel hito" id="hitoPanel"></div>
+    <div class="navb"><button type="button" id="hPrev">← Anterior</button><span id="hCount"></span><button type="button" id="hNext">Siguiente →</button></div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.6rem 0 .4rem">Cierre de la exposición: cinco preguntas relámpago para el grupo</h3>
+    <p class="text-muted" style="margin-top:0">El expositor las hace en voz alta; cualquiera puede responder. Quien no pueda contestar alguna, sabe qué hito repasar.</p>
+    <ol class="qs">
+      <li><p class="qt">¿Qué rol decide el orden del Product Backlog y qué rol protege al equipo de interrupciones?</p>
+        <details><summary>Ver respuesta esperada</summary><div class="ans">El <strong>Product Owner</strong> ordena el backlog por valor; el <strong>Scrum Master</strong> protege al equipo y quita impedimentos. (Hito 2)</div></details></li>
+      <li><p class="qt">¿En qué se diferencian los Done Criteria de los criterios de aceptación?</p>
+        <details><summary>Ver respuesta esperada</summary><div class="ans">Los <strong>Done Criteria</strong> los define el equipo una sola vez y aplican a todas las historias; los <strong>criterios de aceptación</strong> son propios de cada historia y los revisa el Product Owner. (Hito 7)</div></details></li>
+      <li><p class="qt">Si el equipo terminó 3 historias de 5, 3 y 8 puntos, pero el Product Owner solo aceptó las dos primeras, ¿cuál fue la velocidad del sprint?</p>
+        <details><summary>Ver respuesta esperada</summary><div class="ans"><strong>8 puntos</strong> (5 + 3). La velocidad solo cuenta trabajo terminado y aceptado. (Hitos 6 y 7)</div></details></li>
+      <li><p class="qt">¿Dónde se capturan en Jira las épicas y las historias, y dónde se escriben los criterios de aceptación?</p>
+        <details><summary>Ver respuesta esperada</summary><div class="ans">Se crean con <strong>+ Create</strong> (tipo Epic o Story) y aparecen en el <strong>Backlog</strong>; los criterios de aceptación se escriben en la <strong>descripción</strong> de la historia. (Hito 8)</div></details></li>
+      <li><p class="qt">¿Por qué decimos que cada vez estamos más cerca de un proyecto real y no de un ejercicio?</p>
+        <details><summary>Ver nota</summary><div class="ans">Pregunta abierta. Se espera que mencionen al <strong>cliente real</strong>, el proyecto creado en Jira y que lo que producen será usado por personas.</div></details></li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Bloque 2 · Subtema 2.1: técnicas de recolección</h2>
+    <div class="concept-box">
+      <span class="concept-title">Primero se pregunta, después se receta</span>
+      <p>Un buen médico no receta al entrar al consultorio: pregunta, escucha y observa. Si receta sin diagnosticar, puede acertar por suerte, pero es más probable que cure lo que no era. En software pasa igual: si construimos sin entender al cliente, entregamos algo que funciona <strong>pero no sirve</strong>. Las <strong>técnicas de recolección</strong> son el diagnóstico. Hoy veremos dos: la <strong>entrevista</strong> y la <strong>observación directa</strong>.</p>
+    </div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">Dos técnicas, dos tipos de información</h3>
+    <table class="rol">
+      <tr><th></th><th>Entrevista</th><th>Observación directa</th></tr>
+      <tr><td><strong>Qué es</strong></td><td>Conversación planeada con una persona para entender su necesidad.</td><td>Ver cómo se hace el trabajo en el lugar y en el momento en que ocurre.</td></tr>
+      <tr><td><strong>Qué obtienes</strong></td><td>Lo que la persona <em>dice</em>: metas, problemas, prioridades y expectativas.</td><td>Lo que la persona <em>hace</em>: pasos reales, atajos, errores y herramientas que usa.</td></tr>
+      <tr><td><strong>Cuándo conviene</strong></td><td>Al inicio, para entender el para qué y quién decide.</td><td>Cuando el usuario no sabe explicar su proceso o dice una cosa y hace otra.</td></tr>
+      <tr><td><strong>Riesgo</strong></td><td>El entrevistado olvida detalles o responde lo que cree que queremos oír.</td><td>Quien es observado cambia su conducta; toma tiempo.</td></tr>
+    </table>
+    <p>Se complementan: <strong>la entrevista dice qué se quiere; la observación muestra cómo se hace</strong>. Con las dos, el Product Owner entiende mejor el problema.</p>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">La entrevista</h3>
+    <div class="two">
+      <div class="col lock"><h4>Antes</h4><ul style="margin:.2rem 0;padding-left:1.1rem;line-height:1.6;font-size:.92rem">
+        <li>Definir <strong>a quién</strong> entrevistar y para qué.</li>
+        <li>Escribir una <strong>guía</strong> de preguntas ordenadas por tema.</li>
+        <li>Acordar fecha, lugar y duración (20 a 30 minutos basta).</li>
+        <li>Asignar roles: <strong>uno pregunta</strong> (el Product Owner) y <strong>otro anota</strong>.</li></ul></div>
+      <div class="col free"><h4>Durante</h4><ul style="margin:.2rem 0;padding-left:1.1rem;line-height:1.6;font-size:.92rem">
+        <li>Empezar por el <strong>problema</strong>, no por las funciones.</li>
+        <li>Pedir <strong>casos concretos</strong>: «cuénteme la última vez que…».</li>
+        <li>Escuchar más de lo que se habla; no ofrecer soluciones todavía.</li>
+        <li>Si se graba, pedir permiso antes (en Scrum no es obligatorio).</li></ul></div>
+    </div>
+    <div class="two">
+      <div class="col"><h4>Después</h4><ul style="margin:.2rem 0;padding-left:1.1rem;line-height:1.6;font-size:.92rem">
+        <li><strong>Repetir lo entendido</strong> al entrevistado para confirmar.</li>
+        <li>Pasar las notas a limpio el mismo día.</li>
+        <li>Convertirlas en épicas e historias en Jira.</li></ul></div>
+      <div class="col"><h4>Tres estilos de entrevista</h4><ul style="margin:.2rem 0;padding-left:1.1rem;line-height:1.6;font-size:.92rem">
+        <li><strong>Estructurada:</strong> mismas preguntas, mismo orden.</li>
+        <li><strong>Semiestructurada:</strong> guía fija, pero se puede profundizar. La más útil aquí.</li>
+        <li><strong>Abierta:</strong> conversación libre sobre un tema.</li></ul></div>
+    </div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">Reto 1: ¿qué tipo de pregunta es?</h3>
+    <p>Clasifica cada pregunta que un Product Owner podría hacerle a la coordinadora del proyecto de tareas.</p>
+    <div id="sortP"></div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">Un ejemplo corto de entrevista</h3>
+    <p>Caso ficticio con la app de tareas; en el proyecto real, las respuestas las dará su cliente.</p>
+    <details class="qs" style="list-style:none"><summary style="cursor:pointer;font-family:var(--font-ui);font-weight:600;color:var(--guinda)">Ver el diálogo</summary>
+      <div class="dlg" style="margin-top:.6rem">
+        <p><b>PO:</b> ¿Me cuenta cómo organizan hoy las tareas de los grupos?</p>
+        <p><b>Coordinadora:</b> Cada docente las deja en su plataforma, pero los alumnos las apuntan en sus chats y se les pasan fechas.</p>
+        <p><b>PO:</b> ¿Qué pasa cuando alguien olvida una tarea?</p>
+        <p><b>Coordinadora:</b> Pierde puntos y a veces el docente tiene que reabrir la actividad.</p>
+        <p><b>PO:</b> Si tuviera la herramienta ideal, ¿qué tendría que hacer sí o sí?</p>
+        <p><b>Coordinadora:</b> Mostrar los pendientes en orden y avisar antes de la fecha.</p>
+        <p><b>PO:</b> De eso, ¿qué es lo más urgente?</p>
+        <p><b>Coordinadora:</b> Los avisos. Con eso bajarían las entregas tardías.</p>
+        <p><b>PO:</b> Entonces entendí que lo urgente son los avisos antes de la fecha límite. ¿Es correcto?</p>
+        <p><b>Coordinadora:</b> Sí, eso.</p>
+      </div></details>
+    <p style="margin-top:.8rem"><strong>Observa qué hizo bien el Product Owner:</strong> empezó por el problema, pidió el efecto concreto, preguntó por la prioridad y <strong>repitió lo entendido</strong> al final.</p>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">La observación directa</h3>
+    <div class="two">
+      <div class="col lock"><h4>Qué observar</h4><ul style="margin:.2rem 0;padding-left:1.1rem;line-height:1.6;font-size:.92rem">
+        <li>Los <strong>pasos reales</strong> que sigue la persona.</li>
+        <li>Las <strong>herramientas</strong> que usa (libreta, chat, hoja de cálculo).</li>
+        <li>Dónde <strong>se atora</strong>, se equivoca o pierde tiempo.</li>
+        <li>Las <strong>soluciones improvisadas</strong> que ha inventado.</li></ul></div>
+      <div class="col free"><h4>Reglas del observador</h4><ul style="margin:.2rem 0;padding-left:1.1rem;line-height:1.6;font-size:.92rem">
+        <li>Avisar y pedir permiso; explicar para qué es.</li>
+        <li>No interrumpir ni corregir mientras observa.</li>
+        <li>Anotar <strong>hechos</strong>, no opiniones.</li>
+        <li>Preguntar el porqué al final, no durante.</li></ul></div>
+    </div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">Reto 2: ¿hecho o interpretación?</h3>
+    <p>Al observar, se anotan hechos. Clasifica estas notas.</p>
+    <div id="sortH"></div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">Reto 3: ¿entrevista u observación?</h3>
+    <p>Elige la técnica que más conviene para cada necesidad.</p>
+    <div id="sortT"></div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">De lo que escuchamos a dónde va en Jira</h3>
+    <p>Lo que se obtiene en la entrevista y la observación no se queda en cuadernos: se captura en el proyecto.</p>
+    <table class="rol">
+      <tr><th>Lo que obtenemos</th><th>Dónde queda</th><th>Proceso del SBOK</th></tr>
+      <tr><td>El para qué del proyecto y a quién sirve</td><td>Visión, en la descripción del proyecto</td><td>Create Project Vision</td></tr>
+      <tr><td>Una meta grande del cliente</td><td>Una <strong>épica</strong> (Epic)</td><td>Develop Epic(s)</td></tr>
+      <tr><td>Una necesidad concreta de un usuario</td><td>Una <strong>historia</strong> (Story) en el Backlog</td><td>Create Prioritized Product Backlog</td></tr>
+      <tr><td>Una condición que se puede comprobar con «sí» o «no»</td><td><strong>Criterio de aceptación</strong>, en la descripción de la historia</td><td>Create Prioritized Product Backlog</td></tr>
+      <tr><td>Una exigencia de calidad para todo el trabajo</td><td><strong>Done Criteria</strong> del equipo</td><td>Create Prioritized Product Backlog</td></tr>
+    </table>
+    <p class="text-muted">Estos son los pasos 7 y 8 de la guía de arranque en Jira: épicas e historias. Lo de hoy los alimenta.</p>
+  </section>
+
+  <section class="section" id="tallerSec">
+    <h2 class="section-title">Bloque 3 · Taller: preparamos la entrevista con nuestro cliente</h2>
+    <p>En equipo, el Product Owner y quien tome notas llenan la guía. Pueden escribir sus preguntas o pulsar <strong>Cargar ejemplo</strong> para ver cómo se vería con la app de tareas, y luego modificarla. Al terminar, <strong>generan la hoja</strong> y la copian o imprimen.</p>
+    <div class="gen" id="gen">
+      <label for="f_cli">Cliente a entrevistar (nombre y cargo)</label><input type="text" id="f_cli" placeholder="Ej.: Coordinadora académica">
+      <label for="f_fec">Fecha, hora y lugar o medio</label><input type="text" id="f_fec" placeholder="Ej.: Viernes, 10:00 h, sala de juntas o videollamada">
+      <label for="f_ape">1. Apertura (una pregunta para romper el hielo y explicar el propósito)</label><textarea id="f_ape" placeholder="Ej.: Gracias por recibirnos. Queremos entender cómo trabajan hoy para ayudarles mejor."></textarea>
+      <label for="f_pro">2. El problema hoy (2 o 3 preguntas abiertas, con casos concretos)</label><textarea id="f_pro" placeholder="Ej.: ¿Cómo lo hacen hoy? Cuénteme la última vez que falló."></textarea>
+      <label for="f_usu">3. Los usuarios (quién lo usará y cómo)</label><textarea id="f_usu" placeholder="Ej.: ¿Quiénes lo usarían? ¿Con qué frecuencia y desde qué dispositivo?"></textarea>
+      <label for="f_pri">4. Prioridad (qué es lo más valioso y lo más urgente)</label><textarea id="f_pri" placeholder="Ej.: Si solo pudiera tener una cosa funcionando el próximo mes, ¿cuál sería?"></textarea>
+      <label for="f_res">5. Restricciones y límites (tiempo, datos, tecnología, lo que no debe hacer)</label><textarea id="f_res" placeholder="Ej.: ¿Hay algo que el sistema no deba hacer o datos que no se puedan guardar?"></textarea>
+      <label for="f_exi">6. Éxito (cómo sabremos que funcionó)</label><textarea id="f_exi" placeholder="Ej.: ¿Qué tendría que pasar para que diga que valió la pena?"></textarea>
+      <label for="f_cie">7. Cierre (confirmar y dejar la puerta abierta)</label><textarea id="f_cie" placeholder="Ej.: Entonces entendí que... ¿Es correcto? ¿Qué no le pregunté que debería saber?"></textarea>
+      <div class="acts"><button type="button" id="gGen">Generar hoja de entrevista</button><button type="button" class="alt" id="gEx">Cargar ejemplo</button><button type="button" class="alt" id="gClr">Limpiar</button></div>
+    </div>
+    <pre class="tpl" id="fichaOut" style="margin-top:1rem"></pre>
+    <div class="acts gen" id="outActs" style="display:none"><div class="acts"><button type="button" id="gCopy">Copiar texto</button><button type="button" class="alt" id="gPrint">Imprimir o guardar en PDF</button></div></div>
+    <p id="gMsg" class="text-muted" aria-live="polite"></p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Preguntas de aplicación</h2>
+    <p class="text-muted" style="margin-top:0">Con el vocabulario del SBOK® y del proyecto que están desarrollando.</p>
+    <div id="certBox"></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Producto de hoy y tarea</h2>
+    <ul style="line-height:1.7">
+      <li><strong>Producto de la clase:</strong> la hoja de entrevista del equipo, generada en el taller.</li>
+      <li><strong>Tarea:</strong> acordar con el cliente real una fecha para la entrevista y realizarla. Quien tome notas las pasa a limpio ese mismo día.</li>
+      <li><strong>En Jira:</strong> con las notas, crear de 2 a 3 épicas y las primeras historias del Backlog (pasos 7 y 8 de la guía de arranque). Cada historia lleva sus criterios de aceptación en la descripción.</li>
+      <li><strong>Para la próxima sesión:</strong> traer las notas y las épicas creadas. Veremos <strong>requisitos funcionales y no funcionales</strong> (subtema 2.2).</li>
+    </ul>
+    <p class="src">Bibliografía de la planeación para la Unidad 2: Atlassian Agile Coach (2023), «User stories: ejemplos y plantillas para equipos de software»; León Socha, F. (2020), «Ingeniería de requerimientos»; Celi, R. J., Boné, M. F. y Mora-Olivero, A. P. (2023), «Ingeniería del Software I: Requerimientos y Modelado del Software». Los procesos y conceptos de Scrum corresponden al SBOK® Guide de SCRUMstudy; los pasos de Jira, a la documentación de Atlassian.</p>
+  </section>
+
+  </div>
+
+<footer class="site-footer">
+  <span><strong>Instituto de Educación Digital del Estado de Puebla</strong> — Ingeniería de Software I</span>
+  <span>Unidad 2 · Subtema 2.1 · Sábado 14 de noviembre de 2026</span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+
+  /* ---------- Recuento: hitos ---------- */
+  var H = [
+    { f: '13 de septiembre', t: 'Mentalidad ágil', s: 'Subtema 1.1',
+      v: ['El Manifiesto Ágil y sus cuatro valores: individuos e interacciones, software funcionando, colaboración con el cliente y respuesta al cambio.', 'Ágil es una forma de pensar antes que un conjunto de herramientas.'],
+      k: 'Ser ágil es una mentalidad: entregar valor en partes pequeñas y adaptarse al cambio, trabajando junto al cliente.',
+      d: 'Antes de usar Scrum o Jira, aprendimos que lo importante es cómo pensamos. El cliente no solo paga: participa, opina y nos ayuda a corregir el rumbo. Y cambiar de plan a tiempo es mejor que seguir un plan que ya no sirve.',
+      q: '¿Por qué en un proyecto ágil el cliente es parte del proceso y no solo quien recibe el producto al final?', a: 'Porque así el equipo recibe retroalimentación temprano y corrige antes de gastar tiempo en algo que no sirve. Es el valor de «colaboración con el cliente».' },
+    { f: '19 de septiembre', t: 'Roles y ceremonias', s: 'Subtema 1.2',
+      v: ['Tres roles: Product Owner, Scrum Master y Equipo de desarrollo.', 'Ceremonias: Sprint Planning, Daily (máximo 15 minutos), Sprint Review y Retrospectiva.'],
+      k: 'Cada rol cuida algo distinto: el Product Owner, el valor; el Scrum Master, el proceso; el equipo, la entrega.',
+      d: 'Piensen en una cocina: quien decide el menú (Product Owner), quien cuida que la cocina funcione (Scrum Master) y quienes cocinan (equipo). Cada ceremonia es una conversación con un propósito y un tiempo fijo.',
+      q: '¿Quién decide el orden en que se trabajan las historias y quién protege al equipo de interrupciones?', a: 'El Product Owner decide el orden; el Scrum Master protege al equipo y quita impedimentos.' },
+    { f: '26 de septiembre', t: 'Jira y la gestión de tareas', s: 'Subtema 1.3',
+      v: ['Tablero con columnas que muestran el estado del trabajo.', 'Prioridades y fechas límite para cada tarea.', 'Práctica: armar el tablero Scrum en Jira.'],
+      k: 'El tablero hace visible el trabajo: cualquiera ve qué está pendiente, qué avanza y qué se terminó.',
+      d: 'Jira es la herramienta, pero lo que importa es que todos vean lo mismo. Mover una tarjeta de columna es avisarle al equipo que algo cambió, sin necesidad de preguntar.',
+      q: '¿Para qué sirve que el tablero tenga columnas como Por hacer, En progreso y Hecho?', a: 'Para ver el estado del trabajo de un vistazo y detectar atascos. La columna «Hecho» solo se alcanza cuando se cumplen los criterios acordados.' },
+    { f: '10 de octubre', t: 'Artefactos, épicas e historias', s: 'Clase de preparación SFC',
+      v: ['Artefactos: Product Backlog, Sprint Backlog e incremento.', 'Épicas que se dividen en historias de usuario con el formato «Como…, quiero…, para…».', 'Estimación con Planning Poker; Sprint Review y Retrospectiva.'],
+      k: 'Se trabaja de lo grande a lo pequeño: una épica se divide en historias que caben en un sprint.',
+      d: 'Una épica es como el capítulo de un libro y las historias son sus páginas. El Product Backlog es la lista completa de lo que se quiere; el Sprint Backlog es lo que el equipo se compromete a hacer en este sprint.',
+      q: 'Si una historia es demasiado grande para un sprint, ¿qué se hace?', a: 'Se divide en historias más pequeñas que sí se puedan terminar dentro del sprint.' },
+    { f: '15 al 22 de octubre', t: 'Dailies con casos de la app de tareas', s: 'Dailies 3 a 8',
+      v: ['Por qué importa Scrum hoy y qué empresas lo usan.', 'Un día de sprint con la app de tareas.', 'Petición a mitad de sprint: lo nuevo va al Product Backlog.', 'Entrevista con la coordinadora → épica → tres historias.'],
+      k: 'Lo nuevo que llega a mitad de sprint no entra al Sprint Backlog por insistencia: lo ordena el Product Owner en el Product Backlog.',
+      d: 'En las Dailies practicamos con casos reales de nuestra propia app. Vimos que el Scrum Master protege el sprint, que el Product Owner decide qué es más valioso y que una entrevista bien hecha termina en una épica con historias.',
+      q: 'A mitad de sprint, un interesado pide una función nueva. ¿Qué haces?', a: 'No se cambia el Sprint Backlog. Se agrega al Product Backlog y el Product Owner decide su prioridad para un sprint futuro.' },
+    { f: '24 de octubre', t: 'Métricas y la certificación', s: 'Subtema 1.4',
+      v: ['Velocidad del equipo y diagrama de burndown.', 'Los seis principios de Scrum y la fase Iniciar del SBOK.', 'Simulacro para la certificación SFC y aplicación al proyecto integrador.'],
+      k: 'Se mide el trabajo terminado, no el iniciado; con la velocidad el equipo aprende a comprometerse con realismo.',
+      d: 'El burndown muestra cuánto trabajo falta; la velocidad, cuánto logra el equipo por sprint. Con ellas dejamos de prometer por intuición y planeamos con datos propios.',
+      q: 'Si en tres sprints el equipo terminó 18, 22 y 20 puntos, ¿cuánto conviene comprometer en el siguiente?', a: 'Alrededor de 20 puntos, que es el promedio de la velocidad. Es una referencia, no una garantía.' },
+    { f: '26 al 28 de octubre', t: 'Planear, terminar y aceptar', s: 'Dailies 9 a 11',
+      v: ['Planear el sprint según la velocidad.', 'Done Criteria (del equipo, para todas las historias) frente a criterios de aceptación (por historia).', 'Sprint Review y Retrospectiva: aceptar o rechazar con criterios, y 8 de 19 puntos aceptados.'],
+      k: 'Solo cuenta lo que está terminado y aceptado: sin cumplir los Done Criteria y los criterios de aceptación, no suma velocidad.',
+      d: 'Terminar no es «ya casi está»: es que cumple lo que acordamos. En el caso, el equipo comprometió 19 puntos pero solo 8 fueron aceptados; esa fue su velocidad real, y de ahí aprendió en la Retrospectiva.',
+      q: '¿En qué se diferencian los Done Criteria de los criterios de aceptación?', a: 'Los Done Criteria los define el equipo una sola vez y aplican a todas las historias; los criterios de aceptación son de cada historia y los revisa el Product Owner.' },
+    { f: '3 y 4 de noviembre', t: 'Del aula al proyecto real en Jira', s: 'Dailies 12 y 13 y guía de arranque',
+      v: ['La certificación SFC presentada y el paso al proyecto real con cliente.', 'Los seis procesos de la fase Iniciar y qué se hace en Jira en cada uno.', 'Guía de arranque de 14 pasos: de los acuerdos iniciales al primer sprint.', 'Hoy el proyecto está en marcha en Jira, sobre la app de tareas.'],
+      k: 'Pasamos de practicar con casos a construir algo real: primero acuerdos (visión y roles), después Jira.',
+      d: 'El certificado muestra que entendemos el idioma; el proyecto real demuestra que sabemos usarlo. En Jira no se empieza creando tareas, sino acordando visión y roles. Por eso la guía arranca con los acuerdos y llega hasta el primer sprint.',
+      q: '¿Por qué se acuerdan la visión y los roles antes de crear tareas en Jira?', a: 'Porque Jira refleja lo que el equipo ya acordó. Sin una visión y un Product Owner que ordene, el tablero se llena de tareas sin propósito.' },
+    { f: 'Hoy, 14 de noviembre', t: 'Escuchar al cliente', s: 'Unidad 2 · Subtema 2.1', hoy: true,
+      v: ['Aprendemos a obtener lo que el cliente necesita: entrevista y observación directa.', 'Lo que obtengamos alimenta los pasos 7 y 8 de la guía: épicas e historias en el Backlog.'],
+      k: 'Las épicas y las historias del backlog no se inventan: salen de escuchar y observar al cliente.',
+      d: 'Con esto cerramos el recuento: sabemos cómo se trabaja (Unidad 1) y ahora aprendemos a descubrir qué construir (Unidad 2). El siguiente bloque de la clase empieza justo aquí.',
+      q: '¿Qué viene después de este recuento?', a: 'El tema 2.1: técnicas de recolección de requerimientos, y un taller para preparar la entrevista con nuestro cliente.' }
+  ];
+  var bw = document.getElementById('hitoBtns'), pn = document.getElementById('hitoPanel'), cur = 0;
+  function showH(i) {
+    cur = i; var h = H[i];
+    pn.innerHTML = '<span class="en">' + esc(h.f) + ' · ' + esc(h.s) + '</span><h4>' + (i + 1) + '. ' + esc(h.t) + '</h4>' +
+      '<ul>' + h.v.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<div class="key"><b>Idea clave</b>' + esc(h.k) + '</div>' +
+      '<div class="say"><b>Qué decir (con tus palabras)</b>' + esc(h.d) + '</div>' +
+      '<details class="ask"><summary>Pregunta para el grupo</summary><div class="ans"><strong>' + esc(h.q) + '</strong><br><span style="color:var(--ink-muted)">Respuesta esperada:</span> ' + esc(h.a) + '</div></details>';
+    Array.prototype.forEach.call(bw.children, function (b, k) { b.classList.toggle('on', k === i); });
+    document.getElementById('hPrev').disabled = i === 0;
+    document.getElementById('hNext').disabled = i === H.length - 1;
+    document.getElementById('hCount').textContent = 'Hito ' + (i + 1) + ' de ' + H.length;
+  }
+  H.forEach(function (h, i) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="n">' + (h.hoy ? 'Hoy' : (i + 1)) + '</span>' + esc(h.t);
+    if (h.hoy) b.classList.add('hoy');
+    b.addEventListener('click', function () { showH(i); }); bw.appendChild(b);
+  });
+  document.getElementById('hPrev').addEventListener('click', function () { if (cur > 0) showH(cur - 1); });
+  document.getElementById('hNext').addEventListener('click', function () { if (cur < H.length - 1) showH(cur + 1); });
+  showH(0);
+
+  /* ---------- Cronómetro ---------- */
+  var sec = 0, timer = null, tEl = document.getElementById('clkT'), go = document.getElementById('clkGo'), msg = document.getElementById('clkMsg');
+  function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  function draw() {
+    tEl.textContent = fmt(sec);
+    msg.textContent = sec >= 900 ? 'Ya pasaron los 15 minutos: conviene cerrar.' : (sec >= 720 ? 'Llegaste a los 12 minutos: ve cerrando.' : 'Meta: unos 12 minutos');
+  }
+  go.addEventListener('click', function () {
+    if (timer) { clearInterval(timer); timer = null; go.textContent = 'Continuar'; }
+    else { timer = setInterval(function () { sec++; draw(); }, 1000); go.textContent = 'Pausar'; }
+  });
+  document.getElementById('clkRst').addEventListener('click', function () { if (timer) { clearInterval(timer); timer = null; } sec = 0; go.textContent = 'Iniciar'; draw(); });
+
+  /* ---------- Retos de clasificación ---------- */
+  function sortBox(id, opts, items, hint) {
+    var box = document.getElementById(id);
+    items.forEach(function (it) {
+      var d = document.createElement('div'); d.className = 'sortq';
+      var p = document.createElement('p'); p.textContent = it.t; d.appendChild(p);
+      var r = document.createElement('div'); r.className = 'row'; var fb = document.createElement('div'); fb.className = 'fb';
+      opts.forEach(function (o, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+        b.addEventListener('click', function () {
+          if (i === it.a) { d.className = 'sortq ok'; fb.className = 'fb ok'; fb.textContent = 'Correcto. ' + it.w; Array.prototype.forEach.call(r.children, function (x) { x.disabled = true; }); }
+          else { d.className = 'sortq no'; fb.className = 'fb no'; fb.textContent = 'Todavía no. ' + hint; }
+        });
+        r.appendChild(b);
+      });
+      d.appendChild(r); d.appendChild(fb); box.appendChild(d);
+    });
+  }
+  sortBox('sortP', ['Abierta', 'Cerrada', 'Induce la respuesta'], [
+    { t: '«¿Cómo organizan hoy las tareas de los grupos?»', a: 0, w: 'Invita a explicar con sus propias palabras, sin sugerir la respuesta.' },
+    { t: '«¿Usan la plataforma todos los días?»', a: 1, w: 'Se responde con sí o no; sirve para confirmar un dato, no para descubrir.' },
+    { t: '«¿Verdad que sería mejor una app con avisos por correo?»', a: 2, w: 'Sugiere la solución y la respuesta antes de entender el problema.' },
+    { t: '«Cuénteme la última vez que a un alumno se le pasó una entrega.»', a: 0, w: 'Es una pregunta abierta que pide un caso concreto, justo lo que conviene.' },
+    { t: '«¿Está de acuerdo en que el botón de compartir vaya arriba, cierto?»', a: 2, w: 'Lleva a decir que sí y se adelanta a una decisión de diseño.' }
+  ], 'Fíjate si se responde con una frase larga, con sí o no, o si sugiere la respuesta.');
+  sortBox('sortH', ['Hecho observado', 'Interpretación'], [
+    { t: '«El alumno abrió tres chats distintos para encontrar la fecha de entrega.»', a: 0, w: 'Es algo que se vio y se puede comprobar.' },
+    { t: '«Los alumnos son desorganizados.»', a: 1, w: 'Es un juicio sobre las personas; no describe lo que ocurrió.' },
+    { t: '«Tardó cuatro minutos en encontrar la tarea de Bases de Datos.»', a: 0, w: 'Es un dato medible.' },
+    { t: '«Seguramente a la coordinadora no le interesa la tecnología.»', a: 1, w: 'Es una suposición; nadie la dijo ni se vio.' },
+    { t: '«Anotó la fecha de entrega en una libreta junto a la computadora.»', a: 0, w: 'Es una acción concreta, y revela una solución improvisada útil para el diseño.' }
+  ], 'Pregúntate si lo vio cualquier observador o si es una opinión.');
+  sortBox('sortT', ['Entrevista', 'Observación directa'], [
+    { t: 'Queremos saber qué espera la coordinadora de la herramienta dentro de seis meses.', a: 0, w: 'Una expectativa solo se conoce preguntando.' },
+    { t: 'Los alumnos dicen que revisan sus pendientes «rápido», pero siguen perdiendo entregas. ¿Qué hacen en realidad?', a: 1, w: 'Cuando lo dicho y lo hecho no coinciden, conviene ver el proceso real.' },
+    { t: 'Necesitamos saber quién decide qué se prioriza en el proyecto.', a: 0, w: 'Es información que se obtiene conversando con el cliente.' },
+    { t: 'Queremos ver los pasos que sigue hoy un alumno para registrar una tarea en grupo.', a: 1, w: 'Ver los pasos reales es justo el uso de la observación.' }
+  ], 'Piensa si necesitas saber qué dice la persona o cómo lo hace.');
+
+  /* ---------- Preguntas de aplicación ---------- */
+  var QS = [
+    { q: 'El Product Owner y el Scrum Core Team conversan con el cliente y con un grupo de usuarios para obtener las grandes metas del producto. ¿En qué proceso de la fase Iniciar ocurre esto?',
+      o: ['Develop Epic(s).', 'Form Scrum Team.', 'Conduct Release Planning.', 'Create Project Vision.'], c: 0,
+      e: 'Develop Epic(s) es el proceso donde se obtienen las épicas conversando con el cliente y los usuarios, por ejemplo mediante reuniones con grupos de usuarios (User Group Meetings). Las épicas son las grandes metas que luego se dividen en historias.' },
+    { q: 'Los docentes aseguran que registran la asistencia «en un minuto», pero el equipo ve que en la práctica revisan tres listas distintas. ¿Qué técnica reveló esta diferencia y por qué conviene usarla?',
+      o: ['La observación directa, porque permite contrastar lo que las personas dicen con lo que realmente hacen.', 'Una entrevista más larga, porque así el docente tendrá más tiempo para explicar.', 'Un cuestionario cerrado, porque obliga a elegir una opción.', 'La estimación con Planning Poker, porque el equipo vota el tiempo real.'], c: 0,
+      e: 'La observación directa muestra la conducta real: pasos, atajos y soluciones improvisadas que la persona no menciona. La entrevista dice lo que se quiere o se cree; la observación, lo que se hace.' },
+    { q: 'Después de entrevistar al cliente, el equipo tiene veinte historias posibles. ¿Quién es responsable de ordenarlas por valor en el Prioritized Product Backlog?',
+      o: ['El Product Owner, escuchando al equipo y al cliente.', 'El Scrum Master, porque protege al equipo.', 'El cliente, porque es quien paga.', 'El equipo de desarrollo, porque es quien programa.'], c: 0,
+      e: 'El Product Owner es responsable del valor del producto y del orden del backlog. Escucha al equipo y a los Stakeholders, pero decide. El Scrum Master cuida el proceso y el equipo estima y desarrolla.' }
+  ];
+  var cb = document.getElementById('certBox');
+  QS.forEach(function (it, qi) {
+    var wrap = document.createElement('div'); wrap.className = 'cert';
+    var n = document.createElement('div'); n.className = 'cn'; n.textContent = 'Pregunta de aplicación ' + (qi + 1) + ' de ' + QS.length; wrap.appendChild(n);
+    var tt = document.createElement('div'); tt.className = 'ct'; tt.textContent = it.q; wrap.appendChild(tt);
+    var opts = shuffle(it.o.map(function (x, i) { return { t: x, ok: i === it.c }; })), btns = [];
+    opts.forEach(function (op) {
+      var b = document.createElement('button'); b.className = 'opt'; b.textContent = op.t; btns.push(b);
+      b.addEventListener('click', function () {
+        if (wrap.classList.contains('done')) return; wrap.classList.add('done');
+        btns.forEach(function (x, i) { x.disabled = true; if (opts[i].ok) x.classList.add('good'); });
+        if (!op.ok) b.classList.add('bad');
+      });
+      wrap.appendChild(b);
+    });
+    var e = document.createElement('div'); e.className = 'exp'; var s = document.createElement('strong'); s.textContent = 'Explicación: '; e.appendChild(s); e.appendChild(document.createTextNode(it.e)); wrap.appendChild(e);
+    cb.appendChild(wrap);
+  });
+
+  /* ---------- Taller: hoja de entrevista ---------- */
+  var F = ['cli', 'fec', 'ape', 'pro', 'usu', 'pri', 'res', 'exi', 'cie'];
+  var TIT = { ape: '1. APERTURA', pro: '2. EL PROBLEMA HOY', usu: '3. LOS USUARIOS', pri: '4. PRIORIDAD', res: '5. RESTRICCIONES Y LÍMITES', exi: '6. ÉXITO', cie: '7. CIERRE' };
+  var EX = {
+    cli: 'Coordinadora académica', fec: 'Viernes a las 10:00 h, en sala de juntas',
+    ape: 'Gracias por recibirnos. Queremos entender cómo organizan hoy las tareas para ayudarles mejor.',
+    pro: '¿Cómo organizan hoy las tareas de los grupos?\nCuénteme la última vez que a un alumno se le pasó una entrega.\n¿Qué pasa cuando eso ocurre?',
+    usu: '¿Quiénes usarían la herramienta?\n¿Con qué frecuencia y desde qué dispositivo?',
+    pri: 'Si solo pudiera tener una cosa funcionando el próximo mes, ¿cuál sería?\nDe lo que me ha dicho, ¿qué es lo más urgente?',
+    res: '¿Hay algo que la herramienta no deba hacer?\n¿Hay datos personales que no se puedan guardar?',
+    exi: '¿Qué tendría que pasar para decir que valió la pena?',
+    cie: 'Entonces entendí que... ¿es correcto?\n¿Qué no le pregunté que debería saber?\n¿Puedo volver con una duda más adelante?'
+  };
+  function val(k) { return document.getElementById('f_' + k).value.trim(); }
+  var out = document.getElementById('fichaOut'), acts = document.getElementById('outActs'), gm = document.getElementById('gMsg');
+  document.getElementById('gEx').addEventListener('click', function () { F.forEach(function (k) { document.getElementById('f_' + k).value = EX[k]; }); gm.textContent = 'Ejemplo cargado. Cámbialo con las preguntas de tu equipo.'; });
+  document.getElementById('gClr').addEventListener('click', function () { F.forEach(function (k) { document.getElementById('f_' + k).value = ''; }); out.style.display = 'none'; acts.style.display = 'none'; gm.textContent = 'Formulario limpio.'; });
+  document.getElementById('gGen').addEventListener('click', function () {
+    var L = ['HOJA DE ENTREVISTA CON EL CLIENTE', '', 'Cliente: ' + (val('cli') || '(pendiente)'), 'Fecha y lugar: ' + (val('fec') || '(pendiente)'), 'Pregunta: Product Owner · Anota: ________', ''];
+    Object.keys(TIT).forEach(function (k) {
+      L.push(TIT[k]);
+      (val(k) || '(pendiente)').split('\n').forEach(function (x) { if (x.trim()) L.push('  - ' + x.trim()); });
+      L.push('  Notas: ');
+      L.push('');
+    });
+    L.push('DESPUÉS DE LA ENTREVISTA');
+    L.push('  [ ] Repetí lo entendido al cliente');
+    L.push('  [ ] Pasé las notas a limpio el mismo día');
+    L.push('  [ ] Creé las épicas y las primeras historias en Jira');
+    out.textContent = L.join('\n'); out.style.display = 'block'; acts.style.display = 'block';
+    gm.textContent = 'Hoja generada. Puedes copiarla o imprimirla.';
+  });
+  document.getElementById('gCopy').addEventListener('click', function () {
+    var txt = out.textContent;
+    function fallback() { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); gm.textContent = 'Texto copiado.'; } catch (e) { gm.textContent = 'No se pudo copiar; selecciona el texto y cópialo.'; } document.body.removeChild(ta); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { gm.textContent = 'Texto copiado.'; }, fallback); } else { fallback(); }
+  });
+  document.getElementById('gPrint').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
