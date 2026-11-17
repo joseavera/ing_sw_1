@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomía del login de Mis Tareas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="base.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: columna de 1120px; secciones apiladas; visor de código en dos paneles (árbol del proyecto + código anotado) */
+:root{
+  --bg:#f6f4f7; --surface:#ffffff; --sunk:#efebf1; --ink:#1c1620; --muted:#62586a; --line:#e2dbe6;
+  --accent:#490b58; --accent-ink:#ffffff; --accent-soft:#f1e7f4;
+  --bd:#0d7467; --bd-soft:#dcf2ee; --ctl:#a8520a; --ctl-soft:#fbeedd;
+  --seg:#2448b8; --seg-soft:#e3e9fb; --ui:#5b6475; --ui-soft:#eceff3;
+  --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fde2e2;
+  --code-bg:#fbfafc; --code-ink:#2a2230; --c-kw:#8a1f9e; --c-str:#a24b00; --c-com:#7b7483; --c-num:#0b7a6a; --c-ty:#1f56b5;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-code:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141017; --surface:#1c1720; --sunk:#241e29; --ink:#eee8f1; --muted:#a79dae; --line:#332a39;
+    --accent:#d3a6e2; --accent-ink:#1c0f22; --accent-soft:#2e2136;
+    --bd:#5ad3c1; --bd-soft:#12322e; --ctl:#f5b04a; --ctl-soft:#3a2a12;
+    --seg:#93aefc; --seg-soft:#1c2645; --ui:#aab3c2; --ui-soft:#262b33;
+    --ok:#4ade80; --ok-soft:#14301f; --bad:#f87171; --bad-soft:#3a1717;
+    --code-bg:#120e15; --code-ink:#e6dfe9; --c-kw:#e29cf2; --c-str:#f3b27a; --c-com:#8a8291; --c-num:#62d6c4; --c-ty:#8fb4ff;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141017; --surface:#1c1720; --sunk:#241e29; --ink:#eee8f1; --muted:#a79dae; --line:#332a39;
+  --accent:#d3a6e2; --accent-ink:#1c0f22; --accent-soft:#2e2136;
+  --bd:#5ad3c1; --bd-soft:#12322e; --ctl:#f5b04a; --ctl-soft:#3a2a12;
+  --seg:#93aefc; --seg-soft:#1c2645; --ui:#aab3c2; --ui-soft:#262b33;
+  --ok:#4ade80; --ok-soft:#14301f; --bad:#f87171; --bad-soft:#3a1717;
+  --code-bg:#120e15; --code-ink:#e6dfe9; --c-kw:#e29cf2; --c-str:#f3b27a; --c-com:#8a8291; --c-num:#62d6c4; --c-ty:#8fb4ff;
+  color-scheme:dark;
+}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.k-wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0;color:var(--ink)}
+h2{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+code,.k-mono{font-family:var(--f-code);font-size:.88em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- Encabezado ---------- */
+.k-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.k-logo{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.k-eyebrow{font-family:var(--f-display);font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.k-hero{display:grid;gap:18px;padding-block:22px 8px}
+.k-hero h1{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:700;letter-spacing:-.01em}
+.k-lead{max-width:68ch;color:var(--muted);font-size:1.06rem}
+.k-agenda{display:grid;grid-template-columns:1.25fr 1.6fr 0.9fr;gap:8px;margin-top:6px}
+.k-agenda div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.k-agenda b{display:block;font-family:var(--f-display);font-size:1.05rem}
+.k-agenda span{font-size:.86rem;color:var(--muted)}
+.k-agenda div:nth-child(2){border-color:var(--accent);background:var(--accent-soft)}
+.k-facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.92rem;color:var(--muted)}
+.k-facts b{color:var(--ink);font-variant-numeric:tabular-nums;font-family:var(--f-display)}
+.k-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.k-nav a{font-size:.9rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:5px 12px;border-radius:999px}
+.k-nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- Secciones ---------- */
+.k-sec{margin-top:52px;display:grid;gap:16px;scroll-margin-top:16px}
+.k-sec > p.k-intro{max-width:72ch;color:var(--muted)}
+.k-step{font-family:var(--f-code);font-size:.8rem;color:var(--accent);font-weight:600}
+.k-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+
+/* Etiquetas de tipo */
+.t{display:inline-flex;align-items:center;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-bd{background:var(--bd-soft);color:var(--bd)}
+.t-control{background:var(--ctl-soft);color:var(--ctl)}
+.t-seg{background:var(--seg-soft);color:var(--seg)}
+.t-ui{background:var(--ui-soft);color:var(--ui)}
+
+/* ---------- Diagrama ---------- */
+.k-diagram{overflow-x:auto}
+.k-diagram svg{display:block;min-width:900px;width:100%;height:auto}
+.dg-cap{font-family:var(--f-display);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;fill:var(--muted)}
+.dg-node rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.dg-node .n1{font-family:var(--f-code);font-size:13px;font-weight:600;fill:var(--ink)}
+.dg-node .n2{font-family:var(--f-body);font-size:11.5px;fill:var(--muted)}
+.dg-node{cursor:pointer}
+.dg-node:hover rect,.dg-node:focus rect{stroke:var(--accent);stroke-width:2.5}
+.dg-node:focus{outline:none}
+.dg-node.dg-main rect{stroke:var(--accent);stroke-width:2.5;fill:var(--accent-soft)}
+.dg-node.dg-data rect{stroke:var(--bd)}
+.dg-db rect.box{fill:var(--bd-soft);stroke:var(--bd);stroke-width:2}
+.dg-db .n1{font-family:var(--f-display);font-size:14px;font-weight:700;fill:var(--bd)}
+.dg-db .n2{font-family:var(--f-code);font-size:12px;fill:var(--ink)}
+.dg-db rect.tb{fill:var(--surface);stroke:var(--bd);stroke-width:1}
+.dg-conn rect{fill:var(--sunk);stroke:var(--bd);stroke-width:1.5;stroke-dasharray:5 4}
+.dg-edge{fill:none;stroke:var(--muted);stroke-width:1.6}
+.dg-edge.db{stroke:var(--bd);stroke-width:2}
+.dg-lbl{font-family:var(--f-code);font-size:11px;fill:var(--muted)}
+.dg-lbl.db{fill:var(--bd)}
+.dg-head{fill:var(--muted)}
+.dg-head.db{fill:var(--bd)}
+.k-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted)}
+
+/* ---------- Traza ---------- */
+.k-chips{display:flex;flex-wrap:wrap;gap:8px}
+.k-chip{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:999px;font-size:.92rem}
+.k-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.k-trace{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.k-trace-info{display:grid;gap:12px;align-content:start}
+.k-progress{height:6px;background:var(--sunk);border-radius:999px;overflow:hidden}
+.k-progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s ease}
+.k-count{font-family:var(--f-code);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.k-file{font-family:var(--f-code);font-size:.88rem;color:var(--accent);font-weight:600;word-break:break-all}
+.k-trace-info h3{font-size:1.25rem}
+.k-decision{font-family:var(--f-code);font-size:.86rem;background:var(--ctl-soft);color:var(--ctl);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+.k-decision b{font-weight:600}
+.k-btns{display:flex;gap:8px;flex-wrap:wrap}
+.k-btn{border:1px solid var(--line);background:var(--surface);padding:8px 16px;border-radius:10px;font-weight:500}
+.k-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.k-btn:disabled{opacity:.45;cursor:default}
+.k-link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:.92rem;justify-self:start}
+
+/* ---------- Código ---------- */
+.k-code{background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:12px;font-family:var(--f-code);font-size:13px;line-height:1.65;overflow:auto;padding-block:10px}
+.k-code .k-ln{display:flex;white-space:pre;min-width:max-content;padding-right:16px;border-left:3px solid transparent}
+.k-code .k-no{flex:none;width:3.4em;text-align:right;padding-right:14px;color:var(--c-com);user-select:none;font-variant-numeric:tabular-nums}
+.k-code .k-pin{margin-left:12px;font-size:11px;font-weight:600;border-radius:999px;padding:0 7px;align-self:center;line-height:1.6}
+.k-ln.mk{border-left-color:var(--muted);background:var(--ui-soft)}
+.k-ln.mk .k-pin{background:var(--ui);color:var(--surface)}
+.k-ln.mk[data-main="bd"]{border-left-color:var(--bd);background:var(--bd-soft)}
+.k-ln.mk[data-main="bd"] .k-pin{background:var(--bd);color:var(--surface)}
+.k-ln.mk[data-main="control"]{border-left-color:var(--ctl);background:var(--ctl-soft)}
+.k-ln.mk[data-main="control"] .k-pin{background:var(--ctl);color:var(--surface)}
+.k-ln.mk[data-main="seg"]{border-left-color:var(--seg);background:var(--seg-soft)}
+.k-ln.mk[data-main="seg"] .k-pin{background:var(--seg);color:var(--surface)}
+.k-ln.cur{outline:2px solid var(--accent);outline-offset:-2px}
+.k-ln.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,40%{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--accent) 22%,transparent)}100%{box-shadow:none}}
+.c-kw{color:var(--c-kw);font-weight:600}.c-str{color:var(--c-str)}.c-com{color:var(--c-com);font-style:italic}.c-num{color:var(--c-num)}.c-ty{color:var(--c-ty)}
+.k-snip{max-height:none}
+
+/* Filtro de resaltado */
+.k-viewer[data-focus="bd"] .k-ln.mk:not([data-tags~="bd"]),
+.k-viewer[data-focus="control"] .k-ln.mk:not([data-tags~="control"]),
+.k-viewer[data-focus="seg"] .k-ln.mk:not([data-tags~="seg"]){background:none;border-left-color:transparent}
+.k-viewer[data-focus="bd"] .k-ln.mk:not([data-tags~="bd"]) .k-pin,
+.k-viewer[data-focus="control"] .k-ln.mk:not([data-tags~="control"]) .k-pin,
+.k-viewer[data-focus="seg"] .k-ln.mk:not([data-tags~="seg"]) .k-pin{opacity:.25}
+.k-viewer[data-focus="bd"] .k-ln.mk[data-tags~="bd"]{background:var(--bd-soft);border-left-color:var(--bd)}
+.k-viewer[data-focus="control"] .k-ln.mk[data-tags~="control"]{background:var(--ctl-soft);border-left-color:var(--ctl)}
+.k-viewer[data-focus="seg"] .k-ln.mk[data-tags~="seg"]{background:var(--seg-soft);border-left-color:var(--seg)}
+.k-viewer[data-focus="bd"] .k-notes li:not([data-tags~="bd"]),
+.k-viewer[data-focus="control"] .k-notes li:not([data-tags~="control"]),
+.k-viewer[data-focus="seg"] .k-notes li:not([data-tags~="seg"]){opacity:.35}
+.k-viewer[data-focus="bd"] .k-tree .cnt-control,.k-viewer[data-focus="bd"] .k-tree .cnt-seg,
+.k-viewer[data-focus="control"] .k-tree .cnt-bd,.k-viewer[data-focus="control"] .k-tree .cnt-seg,
+.k-viewer[data-focus="seg"] .k-tree .cnt-bd,.k-viewer[data-focus="seg"] .k-tree .cnt-control{opacity:.2}
+
+.k-viewer{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.k-tree{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px;font-family:var(--f-code);font-size:12.5px}
+.k-tree .dir{color:var(--muted);padding:8px 8px 2px;font-weight:600}
+.k-tree button{display:flex;align-items:center;gap:6px;text-align:left;border:0;background:none;padding:5px 8px;border-radius:7px;width:100%;min-width:0}
+.k-tree button .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-tree button.in{padding-left:20px}
+.k-tree button:hover{background:var(--sunk)}
+.k-tree button[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+.k-tree .cnt{font-size:10.5px;font-weight:600;border-radius:999px;min-width:18px;text-align:center;padding:0 5px;line-height:1.6}
+.cnt-bd{background:var(--bd-soft);color:var(--bd)}.cnt-control{background:var(--ctl-soft);color:var(--ctl)}.cnt-seg{background:var(--seg-soft);color:var(--seg)}
+.k-main{display:grid;gap:12px;min-width:0}
+.k-fhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.k-fhead .k-file{font-size:1rem}
+.k-fhead span{color:var(--muted);font-size:.92rem}
+.k-viewer .k-code{max-height:480px}
+.k-notes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.k-notes button{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:baseline;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px}
+.k-notes button:hover{border-color:var(--accent)}
+.k-notes .pin{font-family:var(--f-code);font-size:11px;font-weight:600;background:var(--ui);color:var(--surface);border-radius:999px;padding:0 7px}
+.k-notes li[data-main="bd"] .pin{background:var(--bd)}
+.k-notes li[data-main="control"] .pin{background:var(--ctl)}
+.k-notes li[data-main="seg"] .pin{background:var(--seg)}
+.k-notes .ln{font-family:var(--f-code);font-size:.8rem;color:var(--muted)}
+.k-notes .nt{grid-column:1/-1;font-size:.94rem}
+.k-notes .tg{display:inline-flex;gap:4px;flex-wrap:wrap}
+
+/* ---------- Base de datos ---------- */
+.k-er{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:0;align-items:center}
+.k-table{background:var(--surface);border:2px solid var(--bd);border-radius:12px;overflow:hidden;min-width:0}
+.k-table h3{background:var(--bd);color:var(--surface);font-family:var(--f-code);font-size:.95rem;padding:8px 14px}
+.k-table ul{list-style:none;margin:0;padding:6px 0}
+.k-table li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;padding:5px 14px;font-family:var(--f-code);font-size:.82rem;border-bottom:1px solid var(--line)}
+.k-table li:last-child{border-bottom:0}
+.k-table li span:nth-child(2){color:var(--muted)}
+.k-key{font-size:.68rem;font-weight:600;border-radius:5px;padding:0 6px;background:var(--bd-soft);color:var(--bd);align-self:center}
+.k-rel{text-align:center;font-family:var(--f-code);font-size:.8rem;color:var(--bd);display:grid;gap:4px;padding:0 8px}
+.k-rel .line{height:2px;background:var(--bd);position:relative}
+.k-rel b{font-size:1rem}
+.k-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.k-q{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+table.k-q th{text-align:left;font-family:var(--f-display);font-weight:600;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);background:var(--sunk)}
+table.k-q td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.k-q tr:last-child td{border-bottom:0}
+table.k-q td code{font-size:.8rem;color:var(--bd);overflow-wrap:anywhere}
+.k-exec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k-exec div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start}
+.k-exec code{color:var(--bd);font-weight:600}
+.k-exec p{font-size:.92rem;color:var(--muted)}
+.k-inj{display:grid;gap:12px}
+.k-inj label{font-weight:600}
+.k-inj input{font-family:var(--f-code);font-size:.95rem;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--code-bg);color:var(--code-ink);width:100%;box-sizing:border-box}
+.k-inj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k-inj-grid > div{display:grid;gap:6px;min-width:0;align-content:start}
+.k-inj pre{margin:0;font-family:var(--f-code);font-size:.82rem;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.k-inj pre mark{background:var(--bad-soft);color:var(--bad);font-weight:600;border-radius:3px}
+.k-inj pre mark.safe{background:var(--ok-soft);color:var(--ok)}
+.k-verdict{font-size:.95rem;border-radius:10px;padding:10px 14px}
+.k-verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.k-verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.k-h4{font-size:.85rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-family:var(--f-display)}
+
+/* ---------- Control ---------- */
+.k-stats{display:flex;flex-wrap:wrap;gap:10px}
+.k-stats div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;display:flex;align-items:baseline;gap:8px}
+.k-stats b{font-family:var(--f-display);font-size:1.35rem;color:var(--ctl);font-variant-numeric:tabular-nums}
+.k-stats span{font-family:var(--f-code);font-size:.85rem}
+.k-quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.k-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.k-card pre{margin:0;font-family:var(--f-code);font-size:.8rem;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:10px;overflow-x:auto;border:1px solid var(--line)}
+.k-card .src{font-family:var(--f-code);font-size:.75rem;color:var(--muted)}
+.k-opts{display:flex;flex-wrap:wrap;gap:6px}
+.k-opts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:.85rem}
+.k-opts button:hover:not(:disabled){border-color:var(--ctl)}
+.k-opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.k-opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.k-opts button:disabled{cursor:default}
+.k-fb{font-size:.9rem;color:var(--muted)}
+.k-fb b{color:var(--ink)}
+.k-score{font-family:var(--f-display);font-weight:600}
+
+/* ---------- Preguntas ---------- */
+.k-qs{display:grid;gap:10px;counter-reset:q}
+.k-qs details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k-qs summary{cursor:pointer;font-weight:600;display:flex;gap:12px;list-style:none}
+.k-qs summary::-webkit-details-marker{display:none}
+.k-qs summary::before{counter-increment:q;content:counter(q);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:.9rem}
+.k-qs .ans{margin-top:10px;padding:10px 14px 0 40px;color:var(--muted);border-top:1px dashed var(--line)}
+.k-qs .ans b{color:var(--ink)}
+.k-qs .q{flex:1;min-width:0}
+.k-qs .hint{font-size:.82rem;color:var(--accent);font-weight:500;margin-left:auto;white-space:nowrap;align-self:center}
+.k-qs details[open] .hint{visibility:hidden}
+
+.k-foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:.9rem}
+
+@media (max-width:860px){
+  .k-qs .hint{display:none}
+  .k-trace,.k-viewer{grid-template-columns:minmax(0,1fr)}
+  .k-tree{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .k-tree .dir{grid-column:1/-1}
+  .k-exec,.k-inj-grid{grid-template-columns:minmax(0,1fr)}
+  .k-er{grid-template-columns:minmax(0,1fr)}
+  .k-rel{padding:10px 0}
+  .k-rel .line{width:2px;height:28px;margin:0 auto}
+  .k-agenda{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .k-ln.flash{animation:none}
+  .k-progress i{transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+
+<div class="k-wrap">
+
+<header class="k-head">
+  <img class="k-logo" src="imagen1.png" alt="" onerror="this.remove()">
+  <div class="k-eyebrow">Daily Scrum · martes 17 de noviembre de 2026 · HU-02 Iniciar sesión</div>
+</header>
+
+<section class="k-hero">
+  <h1>Anatomía del login</h1>
+  <p class="k-lead">Hoy la Daily es técnica. Seguimos lo que pasa dentro de Mis Tareas desde que el alumno pulsa <b>Entrar</b> hasta que SQL Server responde: qué archivo actúa, qué consulta se ejecuta y qué estructura de control decide el camino.</p>
+  <div class="k-agenda" aria-label="Agenda de 15 minutos">
+    <div><b>3 min</b><span>Ronda: ¿qué hice ayer?, ¿qué haré hoy?, ¿qué me bloquea? Actualicen sus subtareas de HU-02 en Jira.</span></div>
+    <div><b>9 min · Recorrido técnico</b><span>Mapa del proyecto → traza de ejecución → base de datos → estructuras de control.</span></div>
+    <div><b>3 min</b><span>Preguntas de cierre.</span></div>
+  </div>
+  <div class="k-facts" id="facts"></div>
+  <nav class="k-nav" aria-label="Secciones">
+    <a href="#mapa">1 · Mapa</a><a href="#traza">2 · Traza</a><a href="#codigo">3 · Código</a><a href="#bd">4 · Base de datos</a><a href="#control">5 · Control</a><a href="#preguntas">6 · Preguntas</a>
+  </nav>
+</section>
+
+<!-- ============ 1. MAPA ============ -->
+<section class="k-sec" id="mapa">
+  <div class="k-step">1 · Mapa del proyecto</div>
+  <h2>Cada archivo tiene un solo trabajo</h2>
+  <p class="k-intro">El proyecto está en capas. Los formularios nunca escriben SQL: le piden a la capa de Datos que lo haga, y todo acceso a la base pasa por <code>Conexion.Abrir()</code>. Haz clic en cualquier archivo para abrir su código.</p>
+  <div class="k-panel k-diagram">
+    <svg viewBox="0 0 1080 420" role="img" aria-labelledby="dgt">
+      <title id="dgt">Diagrama de capas: Program.cs abre los formularios; los formularios llaman a UsuarioRepositorio y Sesion; ambos usan Conexion para llegar a SQL Server LocalDB.</title>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ahdb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head db" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <text class="dg-cap" x="16" y="18">Arranque</text>
+      <text class="dg-cap" x="210" y="18">Formularios</text>
+      <text class="dg-cap" x="450" y="18">Datos</text>
+      <text class="dg-cap" x="706" y="18">Conexión</text>
+      <text class="dg-cap" x="884" y="18">SQL Server LocalDB</text>
+      <g transform="translate(0,34)">
+        <!-- aristas -->
+        <path class="dg-edge" marker-end="url(#ah)" d="M156,176 C186,176 182,76 208,76"/>
+        <path class="dg-edge" marker-end="url(#ah)" d="M156,196 C186,196 182,306 208,306"/>
+        <path class="dg-edge" marker-end="url(#ah)" d="M156,186 C178,246 200,247 230,247 L448,252"/>
+        <text class="dg-lbl" x="250" y="241">Recuperar()</text>
+        <path class="dg-edge" marker-end="url(#ah)" d="M390,70 L448,66"/>
+        <text class="dg-lbl" x="384" y="60">IniciarSesion()</text>
+        <path class="dg-edge" marker-end="url(#ah)" d="M390,86 C420,86 418,244 448,244"/>
+        <text class="dg-lbl" x="396" y="150" transform="rotate(90 396 150)">Recordar()</text>
+        <path class="dg-edge" marker-end="url(#ah)" d="M390,306 C420,306 418,262 448,262"/>
+        <text class="dg-lbl" x="380" y="296">Cerrar()</text>
+        <path class="dg-edge" marker-end="url(#ah)" d="M300,102 L300,156"/>
+        <text class="dg-lbl" x="306" y="134">Crear cuenta</text>
+        <path class="dg-edge" marker-end="url(#ah)" d="M548,92 L548,138"/>
+        <text class="dg-lbl" x="555" y="120">Verificar()</text>
+        <path class="dg-edge db" marker-end="url(#ahdb)" d="M652,66 L704,66"/>
+        <path class="dg-edge db" marker-end="url(#ahdb)" d="M652,252 L704,252"/>
+        <path class="dg-edge db" marker-end="url(#ahdb)" d="M832,190 L880,190"/>
+        <text class="dg-lbl db" x="836" y="180">Open()</text>
+
+        <!-- nodos -->
+        <g class="dg-node" data-file="Program.cs" tabindex="0" role="button" aria-label="Abrir Program.cs">
+          <rect x="16" y="160" width="140" height="52" rx="10"/><text class="n1" x="30" y="182">Program.cs</text><text class="n2" x="30" y="200">ciclo while principal</text>
+        </g>
+        <g class="dg-node dg-main" data-file="Formularios/FrmLogin.cs" tabindex="0" role="button" aria-label="Abrir FrmLogin.cs">
+          <rect x="210" y="50" width="180" height="52" rx="10"/><text class="n1" x="224" y="72">FrmLogin</text><text class="n2" x="224" y="90">.cs + .Designer.cs</text>
+        </g>
+        <g class="dg-node" data-file="Formularios/FrmRegistro.cs" tabindex="0" role="button" aria-label="Abrir FrmRegistro.cs">
+          <rect x="210" y="158" width="180" height="52" rx="10"/><text class="n1" x="224" y="180">FrmRegistro</text><text class="n2" x="224" y="198">HU-01</text>
+        </g>
+        <g class="dg-node" data-file="Formularios/FrmPendientes.cs" tabindex="0" role="button" aria-label="Abrir FrmPendientes.cs">
+          <rect x="210" y="280" width="180" height="52" rx="10"/><text class="n1" x="224" y="302">FrmPendientes</text><text class="n2" x="224" y="320">Cerrar sesión</text>
+        </g>
+        <g class="dg-node dg-data" data-file="Datos/UsuarioRepositorio.cs" tabindex="0" role="button" aria-label="Abrir UsuarioRepositorio.cs">
+          <rect x="450" y="40" width="202" height="52" rx="10"/><text class="n1" x="464" y="62">UsuarioRepositorio</text><text class="n2" x="464" y="80">SELECT · INSERT usuarios</text>
+        </g>
+        <g class="dg-node" data-file="Datos/Seguridad.cs" tabindex="0" role="button" aria-label="Abrir Seguridad.cs">
+          <rect x="450" y="140" width="202" height="52" rx="10"/><text class="n1" x="464" y="162">Seguridad</text><text class="n2" x="464" y="180">hash PBKDF2, sin BD</text>
+        </g>
+        <g class="dg-node dg-data" data-file="Datos/Sesion.cs" tabindex="0" role="button" aria-label="Abrir Sesion.cs">
+          <rect x="450" y="230" width="202" height="52" rx="10"/><text class="n1" x="464" y="252">Sesion</text><text class="n2" x="464" y="270">INSERT · JOIN · DELETE</text>
+        </g>
+        <g class="dg-node" data-file="Modelos/Usuario.cs" tabindex="0" role="button" aria-label="Abrir Usuario.cs">
+          <rect x="450" y="318" width="202" height="44" rx="10" stroke-dasharray="4 4"/><text class="n1" x="464" y="336">Usuario.cs</text><text class="n2" x="464" y="353">modelo que viaja entre capas</text>
+        </g>
+        <g class="dg-node dg-conn" data-file="Datos/Conexion.cs" tabindex="0" role="button" aria-label="Abrir Conexion.cs">
+          <rect x="706" y="30" width="126" height="320" rx="12"/><text class="n1" x="720" y="176">Conexion.cs</text><text class="n2" x="720" y="194">Abrir()</text><text class="n2" x="720" y="210">Inicializar()</text>
+        </g>
+        <g class="dg-node dg-db" data-file="BaseDatos/script.sql" tabindex="0" role="button" aria-label="Abrir script.sql">
+          <rect class="box" x="882" y="80" width="184" height="220" rx="14"/>
+          <text class="n1" x="898" y="108">MisTareasDB</text>
+          <rect class="tb" x="898" y="124" width="152" height="60" rx="8"/><text class="n2" x="910" y="148">dbo.usuarios</text><text class="dg-lbl db" x="910" y="168">PK id · UQ correo</text>
+          <rect class="tb" x="898" y="206" width="152" height="60" rx="8"/><text class="n2" x="910" y="230">dbo.sesiones</text><text class="dg-lbl db" x="910" y="250">FK usuario_id</text>
+          <path class="dg-edge db" d="M974,184 L974,206"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="k-legend">
+    <span><span class="t t-bd">Base de datos</span> la línea verde es el único camino hacia SQL Server</span>
+    <span>Contorno guinda: el formulario de hoy</span>
+  </div>
+</section>
+
+<!-- ============ 2. TRAZA ============ -->
+<section class="k-sec" id="traza">
+  <div class="k-step">2 · Traza de ejecución</div>
+  <h2>Sigue el código paso a paso</h2>
+  <p class="k-intro">Elige un escenario y avanza con <b>Siguiente</b> (o con las flechas del teclado). Cada paso muestra la línea real que se ejecuta y, cuando hay una decisión, qué valor tomó la condición.</p>
+  <div class="k-chips" id="scen" role="group" aria-label="Escenarios"></div>
+  <div class="k-panel k-trace">
+    <div class="k-trace-info">
+      <div class="k-progress" aria-hidden="true"><i id="tbar"></i></div>
+      <div class="k-count" id="tcount"></div>
+      <div class="k-file" id="tfile"></div>
+      <h3 id="ttitle"></h3>
+      <div id="ttags" class="k-chips"></div>
+      <p id="ttext"></p>
+      <div class="k-decision" id="tdec" hidden></div>
+      <div class="k-btns">
+        <button class="k-btn" id="tprev" type="button">Anterior</button>
+        <button class="k-btn primary" id="tnext" type="button">Siguiente</button>
+      </div>
+      <button class="k-link" id="topen" type="button">Ver el archivo completo</button>
+    </div>
+    <div class="k-code k-snip" id="tsnip" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ 3. CÓDIGO ============ -->
+<section class="k-sec" id="codigo">
+  <div class="k-step">3 · Recorrido por archivo</div>
+  <h2>Todo el proyecto, con anotaciones</h2>
+  <p class="k-intro">Elige qué resaltar. Las líneas marcadas tienen un número; la explicación de cada número está debajo del código. Haz clic en una explicación para ir a su línea.</p>
+  <div class="k-chips" id="focus" role="group" aria-label="Resaltar">
+    <button class="k-chip" type="button" data-f="all" aria-pressed="true">Todo</button>
+    <button class="k-chip" type="button" data-f="bd" aria-pressed="false">Base de datos</button>
+    <button class="k-chip" type="button" data-f="control" aria-pressed="false">Estructuras de control</button>
+    <button class="k-chip" type="button" data-f="seg" aria-pressed="false">Seguridad</button>
+  </div>
+  <div class="k-viewer" id="viewer" data-focus="all">
+    <nav class="k-tree" id="tree" aria-label="Archivos del proyecto"></nav>
+    <div class="k-main">
+      <div class="k-fhead"><span class="k-file" id="vfile"></span><span id="vlayer" class="t t-ui"></span><span id="vsum"></span></div>
+      <div class="k-code" id="vcode" tabindex="0" aria-label="Código del archivo"></div>
+      <ol class="k-notes" id="vnotes"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. BASE DE DATOS ============ -->
+<section class="k-sec" id="bd">
+  <div class="k-step">4 · Base de datos</div>
+  <h2>Dos tablas y cinco consultas sostienen el login</h2>
+  <p class="k-intro">El login solo lee <code>usuarios</code>. La tabla <code>sesiones</code> existe para el criterio «que la app me recuerde»: guarda el hash de un código aleatorio y lo liga al alumno con una llave foránea.</p>
+
+  <div class="k-er">
+    <div class="k-table">
+      <h3>dbo.usuarios</h3>
+      <ul>
+        <li><span>id</span><span>INT IDENTITY</span><span class="k-key">PK</span></li>
+        <li><span>nombre</span><span>NVARCHAR(100)</span><span></span></li>
+        <li><span>correo</span><span>NVARCHAR(150)</span><span class="k-key">UNIQUE</span></li>
+        <li><span>password_hash</span><span>NVARCHAR(255)</span><span></span></li>
+        <li><span>fecha_alta</span><span>DATETIME2</span><span></span></li>
+      </ul>
+    </div>
+    <div class="k-rel" aria-label="Relación uno a muchos">
+      <b>1 : N</b>
+      <div class="line"></div>
+      <span>un alumno puede tener varias sesiones (una por equipo)</span>
+      <span>ON DELETE CASCADE</span>
+    </div>
+    <div class="k-table">
+      <h3>dbo.sesiones</h3>
+      <ul>
+        <li><span>id</span><span>INT IDENTITY</span><span class="k-key">PK</span></li>
+        <li><span>token_hash</span><span>CHAR(64)</span><span class="k-key">UNIQUE</span></li>
+        <li><span>usuario_id</span><span>INT</span><span class="k-key">FK</span></li>
+        <li><span>creada</span><span>DATETIME2</span><span></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="k-tablewrap">
+    <table class="k-q">
+      <thead><tr><th>Momento</th><th>SQL</th><th>Archivo · método</th><th>Se ejecuta con</th></tr></thead>
+      <tbody>
+        <tr><td>Al abrir la app</td><td><code>IF DB_ID('MisTareasDB') IS NULL CREATE DATABASE …</code><br><code>IF OBJECT_ID('dbo.sesiones','U') IS NULL CREATE TABLE …</code></td><td>Conexion · Inicializar()</td><td>ExecuteNonQuery</td></tr>
+        <tr><td>Abrir con sesión recordada</td><td><code>SELECT u.id, u.nombre, … FROM dbo.sesiones s JOIN dbo.usuarios u ON u.id = s.usuario_id WHERE s.token_hash = @token</code></td><td>Sesion · Recuperar()</td><td>ExecuteReader</td></tr>
+        <tr><td>Pulsar Entrar</td><td><code>SELECT id, nombre, correo, password_hash, fecha_alta FROM dbo.usuarios WHERE correo = @correo</code></td><td>UsuarioRepositorio · ObtenerPorCorreo()</td><td>ExecuteReader</td></tr>
+        <tr><td>Entrar con Recordarme</td><td><code>INSERT INTO dbo.sesiones (token_hash, usuario_id) VALUES (@token, @usuario)</code></td><td>Sesion · Recordar()</td><td>ExecuteNonQuery</td></tr>
+        <tr><td>Cerrar sesión</td><td><code>DELETE FROM dbo.sesiones WHERE token_hash = @token</code></td><td>Sesion · Cerrar()</td><td>ExecuteNonQuery</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="k-exec">
+    <div><code>ExecuteNonQuery()</code><p>Para CREATE, INSERT, UPDATE y DELETE. No devuelve filas, solo cuántas se afectaron.</p></div>
+    <div><code>ExecuteReader()</code><p>Para SELECT que devuelve filas. Se recorren con <code>lector.Read()</code>, que da <code>true</code> mientras haya una fila más.</p></div>
+    <div><code>ExecuteScalar()</code><p>Para un solo valor, como <code>SELECT COUNT(1)</code> en <code>ExisteCorreo()</code> del registro (HU-01).</p></div>
+  </div>
+
+  <div class="k-panel k-inj">
+    <h3>¿Por qué todas las consultas usan <code>@correo</code> en vez de pegar el texto?</h3>
+    <label for="inj">Escribe lo que un alumno pondría en el campo Correo:</label>
+    <input id="inj" type="text" value="' OR 1=1 --" autocomplete="off" spellcheck="false">
+    <div class="k-inj-grid">
+      <div><div class="k-h4">Si se concatenara el texto (inseguro)</div><pre id="injbad"></pre></div>
+      <div><div class="k-h4">Con parámetro, como en el proyecto</div><pre id="injok"></pre></div>
+    </div>
+    <div class="k-verdict" id="injv"></div>
+  </div>
+</section>
+
+<!-- ============ 5. CONTROL ============ -->
+<section class="k-sec" id="control">
+  <div class="k-step">5 · Estructuras de control</div>
+  <h2>Quién decide el camino</h2>
+  <p class="k-intro">Contamos las estructuras en todos los archivos <code>.cs</code> del proyecto (sin comentarios). En el login casi todas son <b>if</b>: el código valida, y si algo falla sale temprano con <code>return</code>.</p>
+  <div class="k-stats" id="stats"></div>
+  <p class="k-intro">Reto rápido: identifica la estructura de cada fragmento real del proyecto.</p>
+  <div class="k-quiz" id="quiz"></div>
+  <div class="k-score" id="score"></div>
+</section>
+
+<!-- ============ 6. PREGUNTAS ============ -->
+<section class="k-sec" id="preguntas">
+  <div class="k-step">6 · Cierre</div>
+  <h2>Preguntas para el equipo</h2>
+  <p class="k-intro">Cada integrante responde una antes de abrir la respuesta esperada.</p>
+  <div class="k-qs">
+    <details><summary><span class="q">¿Por qué <code>FrmLogin.cs</code> no tiene ni una sola instrucción SQL? ¿Qué ganamos con eso?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">El formulario es la capa de <b>presentación</b>: solo lee los campos y llama a <code>repo.IniciarSesion()</code>. El SQL vive en la capa de <b>Datos</b> (<code>UsuarioRepositorio</code>, <code>Sesion</code>). Si mañana cambia la base o la consulta, no se toca la pantalla; y la misma consulta se puede reutilizar desde otro formulario.</div></details>
+    <details><summary><span class="q">Si alguien escribe <code>' OR 1=1 --</code> como correo, ¿entra a la app? ¿Por qué?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">No. La consulta usa el parámetro <code>@correo</code>, así que SQL Server trata todo el texto como un valor, nunca como código. Busca un correo literalmente igual a <code>' OR 1=1 --</code>, no encuentra filas, <code>ObtenerPorCorreo()</code> devuelve <code>null</code> y aparece «Correo o contraseña incorrectos.».</div></details>
+    <details><summary><span class="q">Con la contraseña incorrecta se ejecuta <code>return</code> dentro del <code>try</code>. ¿Se vuelve a habilitar el botón Entrar? ¿Y si los campos están vacíos?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Sí: <code>finally</code> se ejecuta <b>siempre</b> al salir del <code>try</code>, aunque sea por <code>return</code> o por una excepción, y ahí está <code>btnEntrar.Enabled = true</code>. Con campos vacíos el <code>return</code> ocurre <b>antes</b> del <code>try</code>, así que el <code>finally</code> no corre; tampoco hace falta, porque el botón nunca se deshabilitó.</div></details>
+    <details><summary><span class="q">Si se borra un alumno de <code>usuarios</code>, ¿qué pasa con sus sesiones y con su equipo la próxima vez que abra la app?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">La llave foránea tiene <code>ON DELETE CASCADE</code>, así que SQL Server borra también sus filas de <code>sesiones</code>. Al abrir la app, <code>Sesion.Recuperar()</code> lee el token del archivo, el <code>JOIN</code> no encuentra nada, <code>lector.Read()</code> da <code>false</code>, se borra el archivo y se muestra el login.</div></details>
+    <details><summary><span class="q"><code>Program.cs</code> tiene un <code>while (true)</code>. ¿Por qué no es un ciclo infinito?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Porque tiene dos salidas con <code>return</code>: cuando el alumno cierra el login sin entrar (<code>ShowDialog() != DialogResult.OK</code>) y cuando cierra Mis pendientes sin pulsar Cerrar sesión (<code>!pendientes.CerroSesion</code>). El ciclo solo da otra vuelta cuando se cierra sesión, para volver a mostrar el login.</div></details>
+  </div>
+</section>
+
+<footer class="k-foot">
+  <span>Mis Tareas · HU-02 Iniciar sesión</span>
+  <span>Mtro. José Armando Vera Rodríguez</span>
+</footer>
+</div>
+
+<script>
+const DATA = {"files": [{"path": "Program.cs", "lang": "cs", "layer": "Arranque", "summary": "Punto de entrada: prepara la base y decide qué ventana mostrar.", "code": "using MisTareas.Datos;\nusing MisTareas.Formularios;\nusing MisTareas.Modelos;\n\nnamespace MisTareas\n{\n    internal static class Program\n    {\n        [STAThread]\n        static void Main()\n        {\n            ApplicationConfiguration.Initialize();\n\n            try\n            {\n                // Crea la base MisTareasDB y las tablas usuarios y sesiones si no existen\n                Conexion.Inicializar();\n\n                // Usuario de prueba (correo duplicado en HU-01 y login en HU-02). Contraseña: 12345678\n                var repo = new UsuarioRepositorio();\n                string correoPrueba = \"prueba\" + FrmRegistro.DOMINIO;\n                if (!repo.ExisteCorreo(correoPrueba))\n                    repo.Registrar(\"Alumno de prueba\", correoPrueba, \"12345678\");\n            }\n            catch (Exception ex)\n            {\n                MessageBox.Show(\n                    \"No se pudo preparar la base de datos.\\n\\n\" +\n                    \"Verifica que SQL Server LocalDB esté instalado (Visual Studio Installer > \" +\n                    \"Desarrollo de escritorio de .NET > SQL Server Express LocalDB).\\n\\n\" + ex.Message,\n                    \"Mis Tareas\", MessageBoxButtons.OK, MessageBoxIcon.Error);\n                return;\n            }\n\n            // Flujo de HU-02:\n            //   ¿Hay sesión recordada? -> Mis pendientes\n            //   Si no                  -> Iniciar sesión (o Crear cuenta) -> Mis pendientes\n            //   \"Cerrar sesión\"        -> vuelve a Iniciar sesión\n            while (true)\n            {\n                Usuario usuario = null;\n                try\n                {\n                    usuario = Sesion.Recuperar();\n                }\n                catch\n                {\n                    // Si falla la lectura de la sesión, simplemente se pide iniciar sesión\n                }\n\n                if (usuario == null)\n                {\n                    using (var login = new FrmLogin())\n                    {\n                        if (login.ShowDialog() != DialogResult.OK)\n                            return;   // Cerró la ventana de inicio de sesión\n                        usuario = login.UsuarioAutenticado;\n                    }\n                }\n\n                using (var pendientes = new FrmPendientes(usuario))\n                {\n                    pendientes.ShowDialog();\n                    if (!pendientes.CerroSesion)\n                        return;   // Cerró la app sin cerrar sesión: la próxima vez entra directo\n                }\n            }\n        }\n    }\n}", "marks": [{"line": 17, "tags": ["bd"], "note": "Primera vez que la app toca SQL Server: crea la base y las tablas si no existen."}, {"line": 22, "tags": ["control", "bd"], "note": "<code>if<\/code> con negación <code>!<\/code>: inserta el usuario de prueba solo si todavía no existe."}, {"line": 25, "tags": ["control"], "note": "Si LocalDB no responde, avisa y termina la app con <code>return<\/code>."}, {"line": 39, "tags": ["control"], "note": "Ciclo principal. Da otra vuelta solo cuando el alumno cierra sesión; sale con <code>return<\/code>."}, {"line": 44, "tags": ["bd"], "note": "Busca una sesión recordada en la tabla <code>sesiones<\/code>."}, {"line": 46, "tags": ["control"], "note": "<code>catch<\/code> sin variable: si falla leer la sesión, no se detiene; simplemente pide iniciar sesión."}, {"line": 51, "tags": ["control"], "note": "Sin sesión recordada, se muestra el login. Con sesión, este bloque se salta."}, {"line": 55, "tags": ["control", "ui"], "note": "<code>ShowDialog()<\/code> pausa aquí hasta que se cierra el login. Si se cerró sin entrar, termina la app."}, {"line": 64, "tags": ["control"], "note": "Si cerró Mis pendientes sin cerrar sesión, sale. Si pulsó Cerrar sesión, el <code>while<\/code> vuelve a empezar."}]}, {"path": "MisTareas.csproj", "lang": "xml", "layer": "Proyecto", "summary": "Configuración: .NET 8, Windows Forms y el paquete para hablar con SQL Server.", "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n\n  <PropertyGroup>\n    <OutputType>WinExe<\/OutputType>\n    <TargetFramework>net8.0-windows<\/TargetFramework>\n    <UseWindowsForms>true<\/UseWindowsForms>\n    <Nullable>disable<\/Nullable>\n    <ImplicitUsings>enable<\/ImplicitUsings>\n    <RootNamespace>MisTareas<\/RootNamespace>\n    <AssemblyName>MisTareas<\/AssemblyName>\n  <\/PropertyGroup>\n\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.Data.SqlClient\" Version=\"5.2.2\" />\n  <\/ItemGroup>\n\n  <!-- Marca cada formulario para que Visual Studio abra el diseñador visual\n       y muestre el .Designer.cs anidado debajo de su formulario -->\n  <ItemGroup>\n    <Compile Update=\"Formularios\\FrmLogin.cs\">\n      <SubType>Form<\/SubType>\n    <\/Compile>\n    <Compile Update=\"Formularios\\FrmLogin.Designer.cs\">\n      <DependentUpon>FrmLogin.cs<\/DependentUpon>\n    <\/Compile>\n    <Compile Update=\"Formularios\\FrmRegistro.cs\">\n      <SubType>Form<\/SubType>\n    <\/Compile>\n    <Compile Update=\"Formularios\\FrmRegistro.Designer.cs\">\n      <DependentUpon>FrmRegistro.cs<\/DependentUpon>\n    <\/Compile>\n    <Compile Update=\"Formularios\\FrmPendientes.cs\">\n      <SubType>Form<\/SubType>\n    <\/Compile>\n    <Compile Update=\"Formularios\\FrmPendientes.Designer.cs\">\n      <DependentUpon>FrmPendientes.cs<\/DependentUpon>\n    <\/Compile>\n  <\/ItemGroup>\n\n  <ItemGroup>\n    <None Update=\"BaseDatos\\script.sql\">\n      <CopyToOutputDirectory>PreserveNewest<\/CopyToOutputDirectory>\n    <\/None>\n  <\/ItemGroup>\n\n<\/Project>", "marks": [{"line": 6, "tags": ["ui"], "note": "Activa Windows Forms."}, {"line": 14, "tags": ["bd"], "note": "Paquete NuGet que trae <code>SqlConnection<\/code>, <code>SqlCommand<\/code> y <code>SqlDataReader<\/code>."}, {"line": 21, "tags": ["ui"], "note": "Le dice a Visual Studio que <code>FrmLogin.cs<\/code> es un formulario y debe abrirse en el diseñador."}, {"line": 24, "tags": ["ui"], "note": "Anida el <code>.Designer.cs<\/code> debajo de su formulario en el Explorador de soluciones."}]}, {"path": "Formularios/FrmLogin.cs", "lang": "cs", "layer": "Presentación", "summary": "Lógica del inicio de sesión: valida, pide verificar y decide a dónde ir.", "code": "using MisTareas.Datos;\nusing MisTareas.Modelos;\n\nnamespace MisTareas.Formularios\n{\n    // HU-02 · Iniciar sesión\n    // Como alumno, quiero iniciar sesión y que la app me recuerde,\n    // para no escribir mis datos cada vez.\n    //\n    // El DISEÑO está en FrmLogin.Designer.cs (doble clic en este archivo para abrir el diseñador).\n    // Aquí solo va la LÓGICA.\n    public partial class FrmLogin : Form\n    {\n        private readonly UsuarioRepositorio repo = new UsuarioRepositorio();\n\n        public Usuario UsuarioAutenticado { get; private set; }\n\n        public FrmLogin()\n        {\n            InitializeComponent();\n        }\n\n        // ---------- Eventos ----------\n\n        private void FrmLogin_Shown(object sender, EventArgs e)\n        {\n            txtCorreo.Focus();\n        }\n\n        private void chkMostrar_CheckedChanged(object sender, EventArgs e)\n        {\n            txtPassword.UseSystemPasswordChar = !chkMostrar.Checked;\n        }\n\n        // Al escribir en cualquier campo, se limpia el mensaje de error\n        private void Campos_TextChanged(object sender, EventArgs e)\n        {\n            lblError.Text = \"\";\n        }\n\n        private void btnEntrar_Click(object sender, EventArgs e)\n        {\n            string correo = txtCorreo.Text.Trim().ToLower();\n            string password = txtPassword.Text;\n\n            if (correo.Length == 0 || password.Length == 0)\n            {\n                lblError.Text = \"Escribe tu correo y tu contraseña.\";\n                return;\n            }\n\n            try\n            {\n                btnEntrar.Enabled = false;\n                Usuario usuario = repo.IniciarSesion(correo, password);\n\n                if (usuario == null)\n                {\n                    // No se dice cuál de los dos está mal, por seguridad\n                    lblError.Text = \"Correo o contraseña incorrectos.\";\n                    txtPassword.Clear();\n                    txtPassword.Focus();\n                    return;\n                }\n\n                Entrar(usuario);\n            }\n            catch (Exception ex)\n            {\n                MessageBox.Show(\"No se pudo conectar con la base de datos.\\n\\n\" + ex.Message,\n                    \"Error\", MessageBoxButtons.OK, MessageBoxIcon.Error);\n            }\n            finally\n            {\n                btnEntrar.Enabled = true;\n            }\n        }\n\n        // Abre el registro de HU-01. Si el alumno crea su cuenta, entra directo.\n        private void lnkCrearCuenta_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)\n        {\n            using (var registro = new FrmRegistro())\n            {\n                if (registro.ShowDialog(this) == DialogResult.OK)\n                    Entrar(registro.UsuarioRegistrado);\n            }\n        }\n\n        private void Entrar(Usuario usuario)\n        {\n            if (chkRecordarme.Checked)\n                Sesion.Recordar(usuario.Id);\n\n            UsuarioAutenticado = usuario;\n            DialogResult = DialogResult.OK;\n            Close();\n        }\n    }\n}", "marks": [{"line": 12, "tags": ["ui"], "note": "<code>partial<\/code>: la clase está repartida en dos archivos. Aquí la lógica; en <code>FrmLogin.Designer.cs<\/code> el diseño."}, {"line": 14, "tags": ["bd"], "note": "El formulario no abre conexiones: tiene un objeto de la capa de Datos que lo hace por él."}, {"line": 20, "tags": ["ui"], "note": "Construye los controles definidos en el diseñador."}, {"line": 43, "tags": ["ui"], "note": "<code>Trim()<\/code> quita espacios y <code>ToLower()<\/code> unifica mayúsculas, igual que al registrar."}, {"line": 46, "tags": ["control"], "note": "Condición compuesta con <code>||<\/code>: basta que un campo esté vacío. Se resuelve antes de tocar la base."}, {"line": 52, "tags": ["control"], "note": "Inicia el bloque protegido: aquí está todo lo que puede fallar al hablar con SQL Server."}, {"line": 54, "tags": ["ui"], "note": "Deshabilita el botón para evitar dos clics mientras la base responde."}, {"line": 55, "tags": ["bd"], "note": "Pide a la capa de Datos que verifique. Devuelve un <code>Usuario<\/code> o <code>null<\/code>."}, {"line": 57, "tags": ["control", "seg"], "note": "<code>null<\/code> significa correo inexistente o contraseña incorrecta. Mismo mensaje en ambos casos, por seguridad."}, {"line": 63, "tags": ["control"], "note": "Retorno temprano: sale del método sin llegar a <code>Entrar()<\/code>."}, {"line": 68, "tags": ["control"], "note": "Si SQL Server falla, muestra el error en lugar de cerrar la app."}, {"line": 73, "tags": ["control"], "note": "Se ejecuta siempre al salir del <code>try<\/code>: con éxito, con error o con <code>return<\/code>. Rehabilita el botón."}, {"line": 82, "tags": ["control", "ui"], "note": "<code>using<\/code> libera la ventana de registro al terminar el bloque."}, {"line": 91, "tags": ["control", "bd"], "note": "Solo si marcó Recordarme se escribe una fila en <code>sesiones<\/code>."}, {"line": 95, "tags": ["ui"], "note": "Avisa a <code>Program.cs<\/code> que el login fue exitoso; ahí continúa el flujo."}]}, {"path": "Formularios/FrmLogin.Designer.cs", "lang": "cs", "layer": "Presentación", "summary": "Diseño del login: controles, posiciones y conexión de eventos.", "code": "namespace MisTareas.Formularios\n{\n    partial class FrmLogin\n    {\n        /// <summary>\n        /// Variable del diseñador necesaria.\n        /// <\/summary>\n        private System.ComponentModel.IContainer components = null;\n\n        /// <summary>\n        /// Limpiar los recursos que se estén usando.\n        /// <\/summary>\n        protected override void Dispose(bool disposing)\n        {\n            if (disposing && (components != null))\n            {\n                components.Dispose();\n            }\n            base.Dispose(disposing);\n        }\n\n        #region Código generado por el Diseñador de Windows Forms\n\n        /// <summary>\n        /// Método necesario para admitir el Diseñador. Se puede modificar\n        /// desde el diseñador visual (doble clic en FrmLogin.cs).\n        /// <\/summary>\n        private void InitializeComponent()\n        {\n            this.pnlTarjeta = new System.Windows.Forms.Panel();\n            this.lblTitulo = new System.Windows.Forms.Label();\n            this.lblSubtitulo = new System.Windows.Forms.Label();\n            this.lblCorreo = new System.Windows.Forms.Label();\n            this.txtCorreo = new System.Windows.Forms.TextBox();\n            this.lblPassword = new System.Windows.Forms.Label();\n            this.txtPassword = new System.Windows.Forms.TextBox();\n            this.chkMostrar = new System.Windows.Forms.CheckBox();\n            this.chkRecordarme = new System.Windows.Forms.CheckBox();\n            this.lblError = new System.Windows.Forms.Label();\n            this.btnEntrar = new System.Windows.Forms.Button();\n            this.lnkCrearCuenta = new System.Windows.Forms.LinkLabel();\n            this.pnlTarjeta.SuspendLayout();\n            this.SuspendLayout();\n            //\n            // pnlTarjeta\n            //\n            this.pnlTarjeta.BackColor = System.Drawing.Color.White;\n            this.pnlTarjeta.Controls.Add(this.lblTitulo);\n            this.pnlTarjeta.Controls.Add(this.lblSubtitulo);\n            this.pnlTarjeta.Controls.Add(this.lblCorreo);\n            this.pnlTarjeta.Controls.Add(this.txtCorreo);\n            this.pnlTarjeta.Controls.Add(this.lblPassword);\n            this.pnlTarjeta.Controls.Add(this.txtPassword);\n            this.pnlTarjeta.Controls.Add(this.chkMostrar);\n            this.pnlTarjeta.Controls.Add(this.chkRecordarme);\n            this.pnlTarjeta.Controls.Add(this.lblError);\n            this.pnlTarjeta.Controls.Add(this.btnEntrar);\n            this.pnlTarjeta.Controls.Add(this.lnkCrearCuenta);\n            this.pnlTarjeta.Location = new System.Drawing.Point(30, 30);\n            this.pnlTarjeta.Name = \"pnlTarjeta\";\n            this.pnlTarjeta.Size = new System.Drawing.Size(360, 440);\n            this.pnlTarjeta.TabIndex = 0;\n            //\n            // lblTitulo\n            //\n            this.lblTitulo.AutoSize = true;\n            this.lblTitulo.Font = new System.Drawing.Font(\"Segoe UI Semibold\", 18F, System.Drawing.FontStyle.Bold);\n            this.lblTitulo.Location = new System.Drawing.Point(24, 24);\n            this.lblTitulo.Name = \"lblTitulo\";\n            this.lblTitulo.Size = new System.Drawing.Size(178, 41);\n            this.lblTitulo.TabIndex = 0;\n            this.lblTitulo.Text = \"Inicia sesión\";\n            //\n            // lblSubtitulo\n            //\n            this.lblSubtitulo.AutoSize = true;\n            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);\n            this.lblSubtitulo.Location = new System.Drawing.Point(26, 68);\n            this.lblSubtitulo.Name = \"lblSubtitulo\";\n            this.lblSubtitulo.Size = new System.Drawing.Size(234, 23);\n            this.lblSubtitulo.TabIndex = 1;\n            this.lblSubtitulo.Text = \"Entra para ver tus pendientes.\";\n            //\n            // lblCorreo\n            //\n            this.lblCorreo.AutoSize = true;\n            this.lblCorreo.Location = new System.Drawing.Point(24, 108);\n            this.lblCorreo.Name = \"lblCorreo\";\n            this.lblCorreo.Size = new System.Drawing.Size(167, 23);\n            this.lblCorreo.TabIndex = 2;\n            this.lblCorreo.Text = \"Correo institucional\";\n            //\n            // txtCorreo\n            //\n            this.txtCorreo.Font = new System.Drawing.Font(\"Segoe UI\", 11F);\n            this.txtCorreo.Location = new System.Drawing.Point(24, 132);\n            this.txtCorreo.MaxLength = 150;\n            this.txtCorreo.Name = \"txtCorreo\";\n            this.txtCorreo.PlaceholderText = \"tunombre@iedep.edu.mx\";\n            this.txtCorreo.Size = new System.Drawing.Size(312, 32);\n            this.txtCorreo.TabIndex = 3;\n            this.txtCorreo.TextChanged += new System.EventHandler(this.Campos_TextChanged);\n            //\n            // lblPassword\n            //\n            this.lblPassword.AutoSize = true;\n            this.lblPassword.Location = new System.Drawing.Point(24, 180);\n            this.lblPassword.Name = \"lblPassword\";\n            this.lblPassword.Size = new System.Drawing.Size(97, 23);\n            this.lblPassword.TabIndex = 4;\n            this.lblPassword.Text = \"Contraseña\";\n            //\n            // txtPassword\n            //\n            this.txtPassword.Font = new System.Drawing.Font(\"Segoe UI\", 11F);\n            this.txtPassword.Location = new System.Drawing.Point(24, 204);\n            this.txtPassword.Name = \"txtPassword\";\n            this.txtPassword.Size = new System.Drawing.Size(312, 32);\n            this.txtPassword.TabIndex = 5;\n            this.txtPassword.UseSystemPasswordChar = true;\n            this.txtPassword.TextChanged += new System.EventHandler(this.Campos_TextChanged);\n            //\n            // chkMostrar\n            //\n            this.chkMostrar.AutoSize = true;\n            this.chkMostrar.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);\n            this.chkMostrar.Location = new System.Drawing.Point(24, 244);\n            this.chkMostrar.Name = \"chkMostrar\";\n            this.chkMostrar.Size = new System.Drawing.Size(178, 27);\n            this.chkMostrar.TabIndex = 6;\n            this.chkMostrar.Text = \"Mostrar contraseña\";\n            this.chkMostrar.UseVisualStyleBackColor = true;\n            this.chkMostrar.CheckedChanged += new System.EventHandler(this.chkMostrar_CheckedChanged);\n            //\n            // chkRecordarme\n            //\n            this.chkRecordarme.AutoSize = true;\n            this.chkRecordarme.Checked = true;\n            this.chkRecordarme.CheckState = System.Windows.Forms.CheckState.Checked;\n            this.chkRecordarme.Location = new System.Drawing.Point(24, 272);\n            this.chkRecordarme.Name = \"chkRecordarme\";\n            this.chkRecordarme.Size = new System.Drawing.Size(250, 27);\n            this.chkRecordarme.TabIndex = 7;\n            this.chkRecordarme.Text = \"Recordarme en este equipo\";\n            this.chkRecordarme.UseVisualStyleBackColor = true;\n            //\n            // lblError\n            //\n            this.lblError.AutoSize = true;\n            this.lblError.Font = new System.Drawing.Font(\"Segoe UI\", 9F);\n            this.lblError.ForeColor = System.Drawing.Color.FromArgb(220, 38, 38);\n            this.lblError.Location = new System.Drawing.Point(24, 306);\n            this.lblError.Name = \"lblError\";\n            this.lblError.Size = new System.Drawing.Size(0, 20);\n            this.lblError.TabIndex = 8;\n            //\n            // btnEntrar\n            //\n            this.btnEntrar.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);\n            this.btnEntrar.Cursor = System.Windows.Forms.Cursors.Hand;\n            this.btnEntrar.FlatAppearance.BorderSize = 0;\n            this.btnEntrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;\n            this.btnEntrar.Font = new System.Drawing.Font(\"Segoe UI Semibold\", 11F, System.Drawing.FontStyle.Bold);\n            this.btnEntrar.ForeColor = System.Drawing.Color.White;\n            this.btnEntrar.Location = new System.Drawing.Point(24, 334);\n            this.btnEntrar.Name = \"btnEntrar\";\n            this.btnEntrar.Size = new System.Drawing.Size(312, 44);\n            this.btnEntrar.TabIndex = 9;\n            this.btnEntrar.Text = \"Entrar\";\n            this.btnEntrar.UseVisualStyleBackColor = false;\n            this.btnEntrar.Click += new System.EventHandler(this.btnEntrar_Click);\n            //\n            // lnkCrearCuenta\n            //\n            this.lnkCrearCuenta.AutoSize = true;\n            this.lnkCrearCuenta.LinkArea = new System.Windows.Forms.LinkArea(19, 12);\n            this.lnkCrearCuenta.LinkColor = System.Drawing.Color.FromArgb(37, 99, 235);\n            this.lnkCrearCuenta.Location = new System.Drawing.Point(24, 394);\n            this.lnkCrearCuenta.Name = \"lnkCrearCuenta\";\n            this.lnkCrearCuenta.Size = new System.Drawing.Size(262, 27);\n            this.lnkCrearCuenta.TabIndex = 10;\n            this.lnkCrearCuenta.TabStop = true;\n            this.lnkCrearCuenta.Text = \"¿No tienes cuenta? Crear cuenta\";\n            this.lnkCrearCuenta.UseCompatibleTextRendering = true;\n            this.lnkCrearCuenta.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkCrearCuenta_LinkClicked);\n            //\n            // FrmLogin\n            //\n            this.AcceptButton = this.btnEntrar;\n            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 23F);\n            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;\n            this.BackColor = System.Drawing.Color.FromArgb(245, 247, 250);\n            this.ClientSize = new System.Drawing.Size(420, 500);\n            this.Controls.Add(this.pnlTarjeta);\n            this.Font = new System.Drawing.Font(\"Segoe UI\", 10F);\n            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;\n            this.MaximizeBox = false;\n            this.Name = \"FrmLogin\";\n            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;\n            this.Text = \"Mis Tareas · Iniciar sesión\";\n            this.Shown += new System.EventHandler(this.FrmLogin_Shown);\n            this.pnlTarjeta.ResumeLayout(false);\n            this.pnlTarjeta.PerformLayout();\n            this.ResumeLayout(false);\n        }\n\n        #endregion\n\n        private System.Windows.Forms.Panel pnlTarjeta;\n        private System.Windows.Forms.Label lblTitulo;\n        private System.Windows.Forms.Label lblSubtitulo;\n        private System.Windows.Forms.Label lblCorreo;\n        private System.Windows.Forms.TextBox txtCorreo;\n        private System.Windows.Forms.Label lblPassword;\n        private System.Windows.Forms.TextBox txtPassword;\n        private System.Windows.Forms.CheckBox chkMostrar;\n        private System.Windows.Forms.CheckBox chkRecordarme;\n        private System.Windows.Forms.Label lblError;\n        private System.Windows.Forms.Button btnEntrar;\n        private System.Windows.Forms.LinkLabel lnkCrearCuenta;\n    }\n}", "marks": [{"line": 120, "tags": ["seg", "ui"], "note": "La contraseña se muestra con puntos."}, {"line": 121, "tags": ["ui"], "note": "Los dos campos comparten el mismo manejador: al escribir se borra el error."}, {"line": 138, "tags": ["ui"], "note": "Recordarme viene marcado por defecto."}, {"line": 171, "tags": ["ui"], "note": "Aquí se une diseño y lógica: el clic llama a <code>btnEntrar_Click<\/code> de <code>FrmLogin.cs<\/code>."}, {"line": 185, "tags": ["ui"], "note": "El enlace Crear cuenta abre el registro de HU-01."}, {"line": 189, "tags": ["ui"], "note": "Pulsar Enter equivale a pulsar Entrar."}]}, {"path": "Formularios/FrmPendientes.cs", "lang": "cs", "layer": "Presentación", "summary": "Pantalla principal y opción Cerrar sesión.", "code": "using MisTareas.Datos;\nusing MisTareas.Modelos;\n\nnamespace MisTareas.Formularios\n{\n    // Pantalla principal después de entrar.\n    // El DISEÑO está en FrmPendientes.Designer.cs.\n    // La lista real se construye en HU-03 (agregar tarea) y HU-04 (ordenar por fecha).\n    public partial class FrmPendientes : Form\n    {\n        private readonly Usuario usuario;\n\n        // true cuando el alumno pulsa \"Cerrar sesión\" (Program.cs vuelve a mostrar el login)\n        public bool CerroSesion { get; private set; }\n\n        // Constructor vacío: lo usa el diseñador visual de Visual Studio\n        public FrmPendientes()\n        {\n            InitializeComponent();\n        }\n\n        public FrmPendientes(Usuario usuario) : this()\n        {\n            this.usuario = usuario;\n            lblHola.Text = $\"Hola, {usuario.Nombre}\";\n        }\n\n        // HU-02 · Criterio: \"Hay opción de cerrar sesión\"\n        private void lnkCerrarSesion_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)\n        {\n            try\n            {\n                Sesion.Cerrar();\n            }\n            catch (Exception ex)\n            {\n                MessageBox.Show(\"No se pudo cerrar la sesión en la base de datos.\\n\\n\" + ex.Message,\n                    \"Error\", MessageBoxButtons.OK, MessageBoxIcon.Error);\n                return;\n            }\n\n            CerroSesion = true;\n            Close();\n        }\n    }\n}", "marks": [{"line": 14, "tags": ["ui"], "note": "Bandera que lee <code>Program.cs<\/code> para saber si debe volver a mostrar el login."}, {"line": 31, "tags": ["control"], "note": "Protege la llamada a la base."}, {"line": 33, "tags": ["bd"], "note": "Borra la fila de <code>sesiones<\/code> y el archivo del equipo."}, {"line": 35, "tags": ["control"], "note": "Si no se pudo borrar, avisa y no cierra la ventana (<code>return<\/code>)."}, {"line": 42, "tags": ["ui"], "note": "Marca la bandera y cierra; el <code>while<\/code> de <code>Program.cs<\/code> hace el resto."}]}, {"path": "Formularios/FrmPendientes.Designer.cs", "lang": "cs", "layer": "Presentación", "summary": "Diseño de Mis pendientes.", "code": "namespace MisTareas.Formularios\n{\n    partial class FrmPendientes\n    {\n        /// <summary>\n        /// Variable del diseñador necesaria.\n        /// <\/summary>\n        private System.ComponentModel.IContainer components = null;\n\n        /// <summary>\n        /// Limpiar los recursos que se estén usando.\n        /// <\/summary>\n        protected override void Dispose(bool disposing)\n        {\n            if (disposing && (components != null))\n            {\n                components.Dispose();\n            }\n            base.Dispose(disposing);\n        }\n\n        #region Código generado por el Diseñador de Windows Forms\n\n        private void InitializeComponent()\n        {\n            this.lblHola = new System.Windows.Forms.Label();\n            this.lblTitulo = new System.Windows.Forms.Label();\n            this.lblVacio = new System.Windows.Forms.Label();\n            this.btnAgregar = new System.Windows.Forms.Button();\n            this.lnkCerrarSesion = new System.Windows.Forms.LinkLabel();\n            this.SuspendLayout();\n            //\n            // lnkCerrarSesion\n            //\n            this.lnkCerrarSesion.AutoSize = true;\n            this.lnkCerrarSesion.LinkColor = System.Drawing.Color.FromArgb(37, 99, 235);\n            this.lnkCerrarSesion.Location = new System.Drawing.Point(280, 76);\n            this.lnkCerrarSesion.Name = \"lnkCerrarSesion\";\n            this.lnkCerrarSesion.Size = new System.Drawing.Size(110, 23);\n            this.lnkCerrarSesion.TabIndex = 4;\n            this.lnkCerrarSesion.TabStop = true;\n            this.lnkCerrarSesion.Text = \"Cerrar sesión\";\n            this.lnkCerrarSesion.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkCerrarSesion_LinkClicked);\n            //\n            // lblHola\n            //\n            this.lblHola.AutoSize = true;\n            this.lblHola.Font = new System.Drawing.Font(\"Segoe UI Semibold\", 18F, System.Drawing.FontStyle.Bold);\n            this.lblHola.Location = new System.Drawing.Point(30, 30);\n            this.lblHola.Name = \"lblHola\";\n            this.lblHola.Size = new System.Drawing.Size(84, 41);\n            this.lblHola.TabIndex = 0;\n            this.lblHola.Text = \"Hola,\";\n            //\n            // lblTitulo\n            //\n            this.lblTitulo.AutoSize = true;\n            this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);\n            this.lblTitulo.Location = new System.Drawing.Point(32, 74);\n            this.lblTitulo.Name = \"lblTitulo\";\n            this.lblTitulo.Size = new System.Drawing.Size(124, 23);\n            this.lblTitulo.TabIndex = 1;\n            this.lblTitulo.Text = \"Mis pendientes\";\n            //\n            // lblVacio\n            //\n            this.lblVacio.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);\n            this.lblVacio.Location = new System.Drawing.Point(30, 220);\n            this.lblVacio.Name = \"lblVacio\";\n            this.lblVacio.Size = new System.Drawing.Size(360, 80);\n            this.lblVacio.TabIndex = 2;\n            this.lblVacio.Text = \"Aún no tienes tareas.\\r\\nAgrega la primera.\";\n            this.lblVacio.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;\n            //\n            // btnAgregar\n            //\n            this.btnAgregar.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);\n            this.btnAgregar.Enabled = false;\n            this.btnAgregar.FlatAppearance.BorderSize = 0;\n            this.btnAgregar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;\n            this.btnAgregar.Font = new System.Drawing.Font(\"Segoe UI Semibold\", 11F, System.Drawing.FontStyle.Bold);\n            this.btnAgregar.ForeColor = System.Drawing.Color.White;\n            this.btnAgregar.Location = new System.Drawing.Point(30, 480);\n            this.btnAgregar.Name = \"btnAgregar\";\n            this.btnAgregar.Size = new System.Drawing.Size(360, 44);\n            this.btnAgregar.TabIndex = 3;\n            this.btnAgregar.Text = \"+ Agregar tarea  (HU-03)\";\n            this.btnAgregar.UseVisualStyleBackColor = false;\n            //\n            // FrmPendientes\n            //\n            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 23F);\n            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;\n            this.BackColor = System.Drawing.Color.FromArgb(245, 247, 250);\n            this.ClientSize = new System.Drawing.Size(420, 560);\n            this.Controls.Add(this.lblHola);\n            this.Controls.Add(this.lblTitulo);\n            this.Controls.Add(this.lblVacio);\n            this.Controls.Add(this.btnAgregar);\n            this.Controls.Add(this.lnkCerrarSesion);\n            this.Font = new System.Drawing.Font(\"Segoe UI\", 10F);\n            this.Name = \"FrmPendientes\";\n            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;\n            this.Text = \"Mis Tareas · Mis pendientes\";\n            this.ResumeLayout(false);\n            this.PerformLayout();\n        }\n\n        #endregion\n\n        private System.Windows.Forms.Label lblHola;\n        private System.Windows.Forms.Label lblTitulo;\n        private System.Windows.Forms.Label lblVacio;\n        private System.Windows.Forms.Button btnAgregar;\n        private System.Windows.Forms.LinkLabel lnkCerrarSesion;\n    }\n}", "marks": [{"line": 43, "tags": ["ui"], "note": "Conecta el enlace Cerrar sesión con su método en <code>FrmPendientes.cs<\/code>."}]}, {"path": "Formularios/FrmRegistro.cs", "lang": "cs", "layer": "Presentación", "summary": "Registro (HU-01). El login lo abre con Crear cuenta.", "code": "using System.Diagnostics;\nusing System.Text.RegularExpressions;\nusing MisTareas.Datos;\nusing MisTareas.Modelos;\n\nnamespace MisTareas.Formularios\n{\n    // HU-01 · Registro con datos mínimos\n    // Como alumno, quiero registrarme solo con mi nombre y correo institucional,\n    // para empezar a usar la app sin dar datos personales.\n    //\n    // El DISEÑO está en FrmRegistro.Designer.cs (doble clic en este archivo para abrir el diseñador).\n    // Aquí solo va la LÓGICA: eventos, validaciones y guardado.\n    public partial class FrmRegistro : Form\n    {\n        public const string DOMINIO = \"@iedep.edu.mx\";   // Cambiar por el dominio real\n        private const int MIN_PASSWORD = 8;\n\n        private readonly UsuarioRepositorio repo = new UsuarioRepositorio();\n        private readonly Stopwatch reloj = new Stopwatch();\n\n        public Usuario UsuarioRegistrado { get; private set; }\n\n        public FrmRegistro()\n        {\n            InitializeComponent();\n        }\n\n        // ---------- Eventos ----------\n\n        private void FrmRegistro_Shown(object sender, EventArgs e)\n        {\n            reloj.Start();          // Criterio: registro en menos de 1 minuto\n            txtNombre.Focus();\n        }\n\n        private void chkMostrar_CheckedChanged(object sender, EventArgs e)\n        {\n            txtPassword.UseSystemPasswordChar = !chkMostrar.Checked;\n        }\n\n        // Al escribir, se limpia el error de ese campo\n        private void txtNombre_TextChanged(object sender, EventArgs e) => lblErrNombre.Text = \"\";\n        private void txtCorreo_TextChanged(object sender, EventArgs e) => lblErrCorreo.Text = \"\";\n        private void txtPassword_TextChanged(object sender, EventArgs e) => lblErrPassword.Text = \"\";\n\n        private void btnRegistrar_Click(object sender, EventArgs e)\n        {\n            string nombre = txtNombre.Text.Trim();\n            string correo = txtCorreo.Text.Trim().ToLower();\n            string password = txtPassword.Text;\n\n            try\n            {\n                lblErrNombre.Text = ValidarNombre(nombre) ?? \"\";\n                lblErrCorreo.Text = ValidarCorreo(correo) ?? \"\";\n                lblErrPassword.Text = ValidarPassword(password) ?? \"\";\n\n                if (lblErrNombre.Text != \"\") { txtNombre.Focus(); return; }\n                if (lblErrCorreo.Text != \"\") { txtCorreo.Focus(); return; }\n                if (lblErrPassword.Text != \"\") { txtPassword.Focus(); return; }\n\n                btnRegistrar.Enabled = false;\n                UsuarioRegistrado = repo.Registrar(nombre, correo, password);\n                reloj.Stop();\n\n                double segundos = reloj.Elapsed.TotalSeconds;\n                string criterio = segundos < 60 ? \"cumple el criterio (< 1 min)\" : \"NO cumple el criterio (< 1 min)\";\n                MessageBox.Show(\n                    $\"¡Listo, {UsuarioRegistrado.Nombre}! Tu cuenta fue creada.\\n\\nRegistro en {segundos:0.0} s: {criterio}.\",\n                    \"Cuenta creada\", MessageBoxButtons.OK, MessageBoxIcon.Information);\n\n                DialogResult = DialogResult.OK;\n                Close();\n            }\n            catch (Exception ex)\n            {\n                btnRegistrar.Enabled = true;\n                MessageBox.Show(\"No se pudo conectar con la base de datos.\\n\\n\" + ex.Message,\n                    \"Error\", MessageBoxButtons.OK, MessageBoxIcon.Error);\n            }\n        }\n\n        // ---------- Validaciones (criterios de aceptación) ----------\n\n        private string ValidarNombre(string nombre)\n        {\n            if (nombre.Length == 0) return \"Escribe tu nombre.\";\n            return null;\n        }\n\n        private string ValidarCorreo(string correo)\n        {\n            if (correo.Length == 0) return \"Escribe tu correo.\";\n            if (!Regex.IsMatch(correo, @\"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$\")) return \"Ese correo no es válido.\";\n            if (!correo.EndsWith(DOMINIO)) return $\"Usa tu correo institucional ({DOMINIO}).\";\n            if (repo.ExisteCorreo(correo)) return \"Ese correo ya tiene cuenta.\";\n            return null;\n        }\n\n        private string ValidarPassword(string password)\n        {\n            if (password.Length < MIN_PASSWORD) return $\"Debe tener al menos {MIN_PASSWORD} caracteres.\";\n            return null;\n        }\n    }\n}", "marks": [{"line": 64, "tags": ["bd"], "note": "Inserta en <code>usuarios<\/code>. Al volver, el login llama a <code>Entrar()<\/code> con este usuario."}, {"line": 97, "tags": ["control", "bd"], "note": "Consulta con <code>COUNT<\/code> si el correo ya existe antes de insertar."}]}, {"path": "Formularios/FrmRegistro.Designer.cs", "lang": "cs", "layer": "Presentación", "summary": "Diseño del registro.", "code": "namespace MisTareas.Formularios\n{\n    partial class FrmRegistro\n    {\n        /// <summary>\n        /// Variable del diseñador necesaria.\n        /// <\/summary>\n        private System.ComponentModel.IContainer components = null;\n\n        /// <summary>\n        /// Limpiar los recursos que se estén usando.\n        /// <\/summary>\n        protected override void Dispose(bool disposing)\n        {\n            if (disposing && (components != null))\n            {\n                components.Dispose();\n            }\n            base.Dispose(disposing);\n        }\n\n        #region Código generado por el Diseñador de Windows Forms\n\n        /// <summary>\n        /// Método necesario para admitir el Diseñador. Se puede modificar\n        /// desde el diseñador visual (doble clic en FrmRegistro.cs).\n        /// <\/summary>\n        private void InitializeComponent()\n        {\n            this.pnlTarjeta = new System.Windows.Forms.Panel();\n            this.lblTitulo = new System.Windows.Forms.Label();\n            this.lblSubtitulo = new System.Windows.Forms.Label();\n            this.lblNombre = new System.Windows.Forms.Label();\n            this.txtNombre = new System.Windows.Forms.TextBox();\n            this.lblErrNombre = new System.Windows.Forms.Label();\n            this.lblCorreo = new System.Windows.Forms.Label();\n            this.txtCorreo = new System.Windows.Forms.TextBox();\n            this.lblErrCorreo = new System.Windows.Forms.Label();\n            this.lblPassword = new System.Windows.Forms.Label();\n            this.txtPassword = new System.Windows.Forms.TextBox();\n            this.lblErrPassword = new System.Windows.Forms.Label();\n            this.chkMostrar = new System.Windows.Forms.CheckBox();\n            this.btnRegistrar = new System.Windows.Forms.Button();\n            this.pnlTarjeta.SuspendLayout();\n            this.SuspendLayout();\n            //\n            // pnlTarjeta\n            //\n            this.pnlTarjeta.BackColor = System.Drawing.Color.White;\n            this.pnlTarjeta.Controls.Add(this.lblTitulo);\n            this.pnlTarjeta.Controls.Add(this.lblSubtitulo);\n            this.pnlTarjeta.Controls.Add(this.lblNombre);\n            this.pnlTarjeta.Controls.Add(this.txtNombre);\n            this.pnlTarjeta.Controls.Add(this.lblErrNombre);\n            this.pnlTarjeta.Controls.Add(this.lblCorreo);\n            this.pnlTarjeta.Controls.Add(this.txtCorreo);\n            this.pnlTarjeta.Controls.Add(this.lblErrCorreo);\n            this.pnlTarjeta.Controls.Add(this.lblPassword);\n            this.pnlTarjeta.Controls.Add(this.txtPassword);\n            this.pnlTarjeta.Controls.Add(this.lblErrPassword);\n            this.pnlTarjeta.Controls.Add(this.chkMostrar);\n            this.pnlTarjeta.Controls.Add(this.btnRegistrar);\n            this.pnlTarjeta.Location = new System.Drawing.Point(30, 30);\n            this.pnlTarjeta.Name = \"pnlTarjeta\";\n            this.pnlTarjeta.Size = new System.Drawing.Size(360, 470);\n            this.pnlTarjeta.TabIndex = 0;\n            //\n            // lblTitulo\n            //\n            this.lblTitulo.AutoSize = true;\n            this.lblTitulo.Font = new System.Drawing.Font(\"Segoe UI Semibold\", 18F, System.Drawing.FontStyle.Bold);\n            this.lblTitulo.Location = new System.Drawing.Point(24, 24);\n            this.lblTitulo.Name = \"lblTitulo\";\n            this.lblTitulo.Size = new System.Drawing.Size(185, 41);\n            this.lblTitulo.TabIndex = 0;\n            this.lblTitulo.Text = \"Crea tu cuenta\";\n            //\n            // lblSubtitulo\n            //\n            this.lblSubtitulo.AutoSize = true;\n            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);\n            this.lblSubtitulo.Location = new System.Drawing.Point(26, 68);\n            this.lblSubtitulo.Name = \"lblSubtitulo\";\n            this.lblSubtitulo.Size = new System.Drawing.Size(177, 23);\n            this.lblSubtitulo.TabIndex = 1;\n            this.lblSubtitulo.Text = \"Solo necesitamos 3 datos.\";\n            //\n            // lblNombre\n            //\n            this.lblNombre.AutoSize = true;\n            this.lblNombre.Location = new System.Drawing.Point(24, 108);\n            this.lblNombre.Name = \"lblNombre\";\n            this.lblNombre.Size = new System.Drawing.Size(73, 23);\n            this.lblNombre.TabIndex = 2;\n            this.lblNombre.Text = \"Nombre\";\n            //\n            // txtNombre\n            //\n            this.txtNombre.Font = new System.Drawing.Font(\"Segoe UI\", 11F);\n            this.txtNombre.Location = new System.Drawing.Point(24, 132);\n            this.txtNombre.MaxLength = 100;\n            this.txtNombre.Name = \"txtNombre\";\n            this.txtNombre.Size = new System.Drawing.Size(312, 32);\n            this.txtNombre.TabIndex = 3;\n            this.txtNombre.TextChanged += new System.EventHandler(this.txtNombre_TextChanged);\n            //\n            // lblErrNombre\n            //\n            this.lblErrNombre.AutoSize = true;\n            this.lblErrNombre.Font = new System.Drawing.Font(\"Segoe UI\", 9F);\n            this.lblErrNombre.ForeColor = System.Drawing.Color.FromArgb(220, 38, 38);\n            this.lblErrNombre.Location = new System.Drawing.Point(24, 166);\n            this.lblErrNombre.Name = \"lblErrNombre\";\n            this.lblErrNombre.Size = new System.Drawing.Size(0, 20);\n            this.lblErrNombre.TabIndex = 4;\n            //\n            // lblCorreo\n            //\n            this.lblCorreo.AutoSize = true;\n            this.lblCorreo.Location = new System.Drawing.Point(24, 192);\n            this.lblCorreo.Name = \"lblCorreo\";\n            this.lblCorreo.Size = new System.Drawing.Size(167, 23);\n            this.lblCorreo.TabIndex = 5;\n            this.lblCorreo.Text = \"Correo institucional\";\n            //\n            // txtCorreo\n            //\n            this.txtCorreo.Font = new System.Drawing.Font(\"Segoe UI\", 11F);\n            this.txtCorreo.Location = new System.Drawing.Point(24, 216);\n            this.txtCorreo.MaxLength = 150;\n            this.txtCorreo.Name = \"txtCorreo\";\n            this.txtCorreo.PlaceholderText = \"tunombre@iedep.edu.mx\";\n            this.txtCorreo.Size = new System.Drawing.Size(312, 32);\n            this.txtCorreo.TabIndex = 6;\n            this.txtCorreo.TextChanged += new System.EventHandler(this.txtCorreo_TextChanged);\n            //\n            // lblErrCorreo\n            //\n            this.lblErrCorreo.AutoSize = true;\n            this.lblErrCorreo.Font = new System.Drawing.Font(\"Segoe UI\", 9F);\n            this.lblErrCorreo.ForeColor = System.Drawing.Color.FromArgb(220, 38, 38);\n            this.lblErrCorreo.Location = new System.Drawing.Point(24, 250);\n            this.lblErrCorreo.Name = \"lblErrCorreo\";\n            this.lblErrCorreo.Size = new System.Drawing.Size(0, 20);\n            this.lblErrCorreo.TabIndex = 7;\n            //\n            // lblPassword\n            //\n            this.lblPassword.AutoSize = true;\n            this.lblPassword.Location = new System.Drawing.Point(24, 276);\n            this.lblPassword.Name = \"lblPassword\";\n            this.lblPassword.Size = new System.Drawing.Size(260, 23);\n            this.lblPassword.TabIndex = 8;\n            this.lblPassword.Text = \"Contraseña (mín. 8 caracteres)\";\n            //\n            // txtPassword\n            //\n            this.txtPassword.Font = new System.Drawing.Font(\"Segoe UI\", 11F);\n            this.txtPassword.Location = new System.Drawing.Point(24, 300);\n            this.txtPassword.Name = \"txtPassword\";\n            this.txtPassword.Size = new System.Drawing.Size(312, 32);\n            this.txtPassword.TabIndex = 9;\n            this.txtPassword.UseSystemPasswordChar = true;\n            this.txtPassword.TextChanged += new System.EventHandler(this.txtPassword_TextChanged);\n            //\n            // lblErrPassword\n            //\n            this.lblErrPassword.AutoSize = true;\n            this.lblErrPassword.Font = new System.Drawing.Font(\"Segoe UI\", 9F);\n            this.lblErrPassword.ForeColor = System.Drawing.Color.FromArgb(220, 38, 38);\n            this.lblErrPassword.Location = new System.Drawing.Point(24, 334);\n            this.lblErrPassword.Name = \"lblErrPassword\";\n            this.lblErrPassword.Size = new System.Drawing.Size(0, 20);\n            this.lblErrPassword.TabIndex = 10;\n            //\n            // chkMostrar\n            //\n            this.chkMostrar.AutoSize = true;\n            this.chkMostrar.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);\n            this.chkMostrar.Location = new System.Drawing.Point(24, 356);\n            this.chkMostrar.Name = \"chkMostrar\";\n            this.chkMostrar.Size = new System.Drawing.Size(178, 27);\n            this.chkMostrar.TabIndex = 11;\n            this.chkMostrar.Text = \"Mostrar contraseña\";\n            this.chkMostrar.UseVisualStyleBackColor = true;\n            this.chkMostrar.CheckedChanged += new System.EventHandler(this.chkMostrar_CheckedChanged);\n            //\n            // btnRegistrar\n            //\n            this.btnRegistrar.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);\n            this.btnRegistrar.Cursor = System.Windows.Forms.Cursors.Hand;\n            this.btnRegistrar.FlatAppearance.BorderSize = 0;\n            this.btnRegistrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;\n            this.btnRegistrar.Font = new System.Drawing.Font(\"Segoe UI Semibold\", 11F, System.Drawing.FontStyle.Bold);\n            this.btnRegistrar.ForeColor = System.Drawing.Color.White;\n            this.btnRegistrar.Location = new System.Drawing.Point(24, 396);\n            this.btnRegistrar.Name = \"btnRegistrar\";\n            this.btnRegistrar.Size = new System.Drawing.Size(312, 44);\n            this.btnRegistrar.TabIndex = 12;\n            this.btnRegistrar.Text = \"Registrarme\";\n            this.btnRegistrar.UseVisualStyleBackColor = false;\n            this.btnRegistrar.Click += new System.EventHandler(this.btnRegistrar_Click);\n            //\n            // FrmRegistro\n            //\n            this.AcceptButton = this.btnRegistrar;\n            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 23F);\n            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;\n            this.BackColor = System.Drawing.Color.FromArgb(245, 247, 250);\n            this.ClientSize = new System.Drawing.Size(420, 530);\n            this.Controls.Add(this.pnlTarjeta);\n            this.Font = new System.Drawing.Font(\"Segoe UI\", 10F);\n            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;\n            this.MaximizeBox = false;\n            this.Name = \"FrmRegistro\";\n            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;\n            this.Text = \"Mis Tareas · Registro\";\n            this.Shown += new System.EventHandler(this.FrmRegistro_Shown);\n            this.pnlTarjeta.ResumeLayout(false);\n            this.pnlTarjeta.PerformLayout();\n            this.ResumeLayout(false);\n        }\n\n        #endregion\n\n        private System.Windows.Forms.Panel pnlTarjeta;\n        private System.Windows.Forms.Label lblTitulo;\n        private System.Windows.Forms.Label lblSubtitulo;\n        private System.Windows.Forms.Label lblNombre;\n        private System.Windows.Forms.TextBox txtNombre;\n        private System.Windows.Forms.Label lblErrNombre;\n        private System.Windows.Forms.Label lblCorreo;\n        private System.Windows.Forms.TextBox txtCorreo;\n        private System.Windows.Forms.Label lblErrCorreo;\n        private System.Windows.Forms.Label lblPassword;\n        private System.Windows.Forms.TextBox txtPassword;\n        private System.Windows.Forms.Label lblErrPassword;\n        private System.Windows.Forms.CheckBox chkMostrar;\n        private System.Windows.Forms.Button btnRegistrar;\n    }\n}", "marks": [{"line": 202, "tags": ["ui"], "note": "Mismo patrón que el login: el diseñador conecta el evento con la lógica."}]}, {"path": "Datos/UsuarioRepositorio.cs", "lang": "cs", "layer": "Datos", "summary": "Consultas a la tabla usuarios: buscar, registrar e iniciar sesión.", "code": "using Microsoft.Data.SqlClient;\nusing MisTareas.Modelos;\n\nnamespace MisTareas.Datos\n{\n    // Acceso a la tabla dbo.usuarios. Siempre con parámetros (nunca concatenar texto en SQL).\n    public class UsuarioRepositorio\n    {\n        private const string COLUMNAS = \"id, nombre, correo, password_hash, fecha_alta\";\n\n        // ---------- HU-01 · Registro ----------\n\n        public bool ExisteCorreo(string correo)\n        {\n            using (var cn = Conexion.Abrir())\n            using (var cmd = new SqlCommand(\"SELECT COUNT(1) FROM dbo.usuarios WHERE correo = @correo\", cn))\n            {\n                cmd.Parameters.AddWithValue(\"@correo\", correo);\n                return (int)cmd.ExecuteScalar() > 0;\n            }\n        }\n\n        public Usuario Registrar(string nombre, string correo, string password)\n        {\n            var usuario = new Usuario\n            {\n                Nombre = nombre,\n                Correo = correo,\n                PasswordHash = Seguridad.HashPassword(password)\n            };\n\n            const string sql = @\"\nINSERT INTO dbo.usuarios (nombre, correo, password_hash)\nOUTPUT INSERTED.id, INSERTED.fecha_alta\nVALUES (@nombre, @correo, @hash);\";\n\n            using (var cn = Conexion.Abrir())\n            using (var cmd = new SqlCommand(sql, cn))\n            {\n                cmd.Parameters.AddWithValue(\"@nombre\", usuario.Nombre);\n                cmd.Parameters.AddWithValue(\"@correo\", usuario.Correo);\n                cmd.Parameters.AddWithValue(\"@hash\", usuario.PasswordHash);\n\n                using (var lector = cmd.ExecuteReader())\n                {\n                    if (lector.Read())\n                    {\n                        usuario.Id = lector.GetInt32(0);\n                        usuario.FechaAlta = lector.GetDateTime(1);\n                    }\n                }\n            }\n            return usuario;\n        }\n\n        // ---------- HU-02 · Iniciar sesión ----------\n\n        public Usuario ObtenerPorCorreo(string correo)\n        {\n            using (var cn = Conexion.Abrir())\n            using (var cmd = new SqlCommand($\"SELECT {COLUMNAS} FROM dbo.usuarios WHERE correo = @correo\", cn))\n            {\n                cmd.Parameters.AddWithValue(\"@correo\", correo);\n                using (var lector = cmd.ExecuteReader())\n                {\n                    return lector.Read() ? Leer(lector) : null;\n                }\n            }\n        }\n\n        // Devuelve el usuario si correo y contraseña son correctos; si no, null.\n        public Usuario IniciarSesion(string correo, string password)\n        {\n            Usuario usuario = ObtenerPorCorreo(correo.Trim().ToLower());\n            if (usuario == null) return null;\n            return Seguridad.Verificar(password, usuario.PasswordHash) ? usuario : null;\n        }\n\n        // Convierte la fila actual del lector en un objeto Usuario\n        internal static Usuario Leer(SqlDataReader lector)\n        {\n            return new Usuario\n            {\n                Id = lector.GetInt32(0),\n                Nombre = lector.GetString(1),\n                Correo = lector.GetString(2),\n                PasswordHash = lector.GetString(3),\n                FechaAlta = lector.GetDateTime(4)\n            };\n        }\n    }\n}", "marks": [{"line": 13, "tags": ["bd"], "note": "Usado por el registro (HU-01)."}, {"line": 19, "tags": ["bd"], "note": "<code>ExecuteScalar()<\/code> devuelve un solo valor: el <code>COUNT<\/code>."}, {"line": 34, "tags": ["bd"], "note": "El <code>INSERT<\/code> devuelve el id que generó la base, sin otra consulta."}, {"line": 58, "tags": ["bd"], "note": "Primera mitad del login: buscar al alumno por su correo."}, {"line": 60, "tags": ["bd", "control"], "note": "Abre la conexión. <code>using<\/code> la cierra al terminar el bloque, aunque haya error."}, {"line": 61, "tags": ["bd"], "note": "<code>SELECT<\/code> con el parámetro <code>@correo<\/code>; las columnas salen de la constante <code>COLUMNAS<\/code>."}, {"line": 63, "tags": ["bd", "seg"], "note": "El valor viaja aparte del SQL. Así se evita la inyección SQL."}, {"line": 66, "tags": ["control", "bd"], "note": "Ternario: si <code>Read()<\/code> encuentra una fila, la convierte en <code>Usuario<\/code>; si no, <code>null<\/code>."}, {"line": 75, "tags": ["control"], "note": "Retorno temprano: si el correo no existe, ni siquiera se calcula el hash."}, {"line": 76, "tags": ["control", "seg"], "note": "Segunda mitad del login: si el hash coincide devuelve al usuario; si no, <code>null<\/code>."}, {"line": 84, "tags": ["bd"], "note": "Lee las columnas por posición: 0 = id, 1 = nombre… Deben estar en el mismo orden que el <code>SELECT<\/code>."}]}, {"path": "Datos/Sesion.cs", "lang": "cs", "layer": "Datos", "summary": "Recordarme: guarda, recupera y borra sesiones.", "code": "using System.Security.Cryptography;\nusing System.Text;\nusing Microsoft.Data.SqlClient;\nusing MisTareas.Modelos;\n\nnamespace MisTareas.Datos\n{\n    // HU-02 · \"Que la app me recuerde\"\n    // Al marcar \"Recordarme\" se genera un token aleatorio:\n    //   - el token se guarda en un archivo de este equipo (%LocalAppData%\\MisTareas\\sesion.dat)\n    //   - su hash se guarda en la tabla dbo.sesiones\n    // Al abrir la app, si el token coincide con un registro de la tabla, se entra sin pedir datos.\n    // Nunca se guarda la contraseña en el equipo.\n    public static class Sesion\n    {\n        private static readonly string Carpeta = Path.Combine(\n            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), \"MisTareas\");\n\n        private static readonly string Archivo = Path.Combine(Carpeta, \"sesion.dat\");\n\n        public static void Recordar(int usuarioId)\n        {\n            string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));\n\n            using (var cn = Conexion.Abrir())\n            using (var cmd = new SqlCommand(\n                \"INSERT INTO dbo.sesiones (token_hash, usuario_id) VALUES (@token, @usuario)\", cn))\n            {\n                cmd.Parameters.AddWithValue(\"@token\", HashToken(token));\n                cmd.Parameters.AddWithValue(\"@usuario\", usuarioId);\n                cmd.ExecuteNonQuery();\n            }\n\n            Directory.CreateDirectory(Carpeta);\n            File.WriteAllText(Archivo, token);\n        }\n\n        // Devuelve el usuario de la sesión guardada, o null si no hay una válida\n        public static Usuario Recuperar()\n        {\n            string token = LeerToken();\n            if (token == null) return null;\n\n            const string sql = @\"\nSELECT u.id, u.nombre, u.correo, u.password_hash, u.fecha_alta\nFROM dbo.sesiones s\nJOIN dbo.usuarios u ON u.id = s.usuario_id\nWHERE s.token_hash = @token;\";\n\n            using (var cn = Conexion.Abrir())\n            using (var cmd = new SqlCommand(sql, cn))\n            {\n                cmd.Parameters.AddWithValue(\"@token\", HashToken(token));\n                using (var lector = cmd.ExecuteReader())\n                {\n                    if (lector.Read())\n                        return UsuarioRepositorio.Leer(lector);\n                }\n            }\n\n            // El token ya no existe en la base: se borra el archivo\n            File.Delete(Archivo);\n            return null;\n        }\n\n        // Criterio de HU-02: \"Hay opción de cerrar sesión\"\n        public static void Cerrar()\n        {\n            string token = LeerToken();\n            if (token == null) return;\n\n            using (var cn = Conexion.Abrir())\n            using (var cmd = new SqlCommand(\"DELETE FROM dbo.sesiones WHERE token_hash = @token\", cn))\n            {\n                cmd.Parameters.AddWithValue(\"@token\", HashToken(token));\n                cmd.ExecuteNonQuery();\n            }\n\n            File.Delete(Archivo);\n        }\n\n        private static string LeerToken()\n        {\n            if (!File.Exists(Archivo)) return null;\n            string token = File.ReadAllText(Archivo).Trim();\n            return token.Length == 0 ? null : token;\n        }\n\n        private static string HashToken(string token) =>\n            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));\n    }\n}", "marks": [{"line": 23, "tags": ["seg"], "note": "Código aleatorio de 32 bytes; imposible de adivinar."}, {"line": 27, "tags": ["bd"], "note": "Guarda el hash del código, nunca el código ni la contraseña."}, {"line": 35, "tags": ["seg"], "note": "El código real queda solo en este equipo, en <code>sesion.dat<\/code>."}, {"line": 42, "tags": ["control"], "note": "Sin archivo de sesión no hay nada que buscar."}, {"line": 47, "tags": ["bd"], "note": "<code>JOIN<\/code>: une cada sesión con su alumno a través de la llave foránea."}, {"line": 56, "tags": ["control", "bd"], "note": "¿El <code>JOIN<\/code> devolvió una fila? Entonces la sesión es válida."}, {"line": 62, "tags": ["control"], "note": "Si el código ya no existe en la base, se borra el archivo y se pide login."}, {"line": 73, "tags": ["bd"], "note": "Cerrar sesión borra la fila; ese código deja de servir aunque alguien copie el archivo."}, {"line": 84, "tags": ["control"], "note": "Retorno temprano si no existe el archivo."}, {"line": 86, "tags": ["control"], "note": "Ternario: archivo vacío equivale a no tener sesión."}, {"line": 90, "tags": ["seg"], "note": "Hash SHA-256 del código: es lo que se compara en la base."}]}, {"path": "Datos/Seguridad.cs", "lang": "cs", "layer": "Datos", "summary": "Hash y verificación de contraseñas. No toca la base.", "code": "using System.Security.Cryptography;\n\nnamespace MisTareas.Datos\n{\n    // Hash de contraseñas con PBKDF2 + sal aleatoria (subtarea 4 de HU-01).\n    // Formato guardado: iteraciones.salBase64.hashBase64\n    public static class Seguridad\n    {\n        private const int ITERACIONES = 100_000;\n        private const int TAM_SAL = 16;\n        private const int TAM_HASH = 32;\n\n        public static string HashPassword(string password)\n        {\n            byte[] sal = RandomNumberGenerator.GetBytes(TAM_SAL);\n            byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, sal, ITERACIONES, HashAlgorithmName.SHA256, TAM_HASH);\n            return $\"{ITERACIONES}.{Convert.ToBase64String(sal)}.{Convert.ToBase64String(hash)}\";\n        }\n\n        // Se usará en HU-02 (iniciar sesión)\n        public static bool Verificar(string password, string guardado)\n        {\n            string[] partes = guardado.Split('.');\n            if (partes.Length != 3) return false;\n\n            int iteraciones = int.Parse(partes[0]);\n            byte[] sal = Convert.FromBase64String(partes[1]);\n            byte[] hashGuardado = Convert.FromBase64String(partes[2]);\n\n            byte[] hashNuevo = Rfc2898DeriveBytes.Pbkdf2(password, sal, iteraciones, HashAlgorithmName.SHA256, hashGuardado.Length);\n            return CryptographicOperations.FixedTimeEquals(hashNuevo, hashGuardado);\n        }\n    }\n}", "marks": [{"line": 15, "tags": ["seg"], "note": "Sal aleatoria: dos alumnos con la misma contraseña tienen hashes distintos."}, {"line": 24, "tags": ["control"], "note": "Si el hash guardado no tiene el formato esperado, la contraseña no es válida."}, {"line": 30, "tags": ["seg"], "note": "Recalcula el hash con la contraseña escrita, la misma sal y las mismas iteraciones."}, {"line": 31, "tags": ["seg"], "note": "Compara en tiempo constante, para no dar pistas por lo que tarda."}]}, {"path": "Datos/Conexion.cs", "lang": "cs", "layer": "Datos", "summary": "Cadena de conexión, apertura y creación de la base.", "code": "using Microsoft.Data.SqlClient;\n\nnamespace MisTareas.Datos\n{\n    // Centraliza la conexión a SQL Server LocalDB (viene incluido con Visual Studio)\n    public static class Conexion\n    {\n        private const string SERVIDOR = @\"(localdb)\\MSSQLLocalDB\";\n        private const string BASE_DATOS = \"MisTareasDB\";\n\n        public static string Cadena =>\n            $\"Server={SERVIDOR};Database={BASE_DATOS};Trusted_Connection=True;TrustServerCertificate=True;\";\n\n        private static string CadenaMaster =>\n            $\"Server={SERVIDOR};Database=master;Trusted_Connection=True;TrustServerCertificate=True;\";\n\n        public static SqlConnection Abrir()\n        {\n            var cn = new SqlConnection(Cadena);\n            cn.Open();\n            return cn;\n        }\n\n        // Crea la base de datos y la tabla si no existen (para no depender de ejecutar el script a mano)\n        public static void Inicializar()\n        {\n            using (var cn = new SqlConnection(CadenaMaster))\n            {\n                cn.Open();\n                string sqlBD = $\"IF DB_ID('{BASE_DATOS}') IS NULL CREATE DATABASE {BASE_DATOS};\";\n                using (var cmd = new SqlCommand(sqlBD, cn))\n                    cmd.ExecuteNonQuery();\n            }\n\n            using (var cn = Abrir())\n            {\n                string sqlTabla = @\"\nIF OBJECT_ID('dbo.usuarios', 'U') IS NULL\nBEGIN\n    CREATE TABLE dbo.usuarios (\n        id            INT IDENTITY(1,1) PRIMARY KEY,\n        nombre        NVARCHAR(100) NOT NULL,\n        correo        NVARCHAR(150) NOT NULL,\n        password_hash NVARCHAR(255) NOT NULL,\n        fecha_alta    DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),\n        CONSTRAINT UQ_usuarios_correo UNIQUE (correo)\n    );\nEND\n\n-- HU-02: sesiones recordadas\nIF OBJECT_ID('dbo.sesiones', 'U') IS NULL\nBEGIN\n    CREATE TABLE dbo.sesiones (\n        id         INT IDENTITY(1,1) PRIMARY KEY,\n        token_hash CHAR(64)  NOT NULL,\n        usuario_id INT       NOT NULL,\n        creada     DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),\n        CONSTRAINT UQ_sesiones_token UNIQUE (token_hash),\n        CONSTRAINT FK_sesiones_usuarios FOREIGN KEY (usuario_id)\n            REFERENCES dbo.usuarios(id) ON DELETE CASCADE\n    );\nEND\";\n                using (var cmd = new SqlCommand(sqlTabla, cn))\n                    cmd.ExecuteNonQuery();\n            }\n        }\n    }\n}", "marks": [{"line": 8, "tags": ["bd"], "note": "Servidor: SQL Server LocalDB, incluido con Visual Studio."}, {"line": 11, "tags": ["bd"], "note": "Cadena de conexión: servidor, base y autenticación de Windows (<code>Trusted_Connection<\/code>)."}, {"line": 20, "tags": ["bd"], "note": "Aquí ocurre la conexión real. Todas las consultas del proyecto pasan por esta línea."}, {"line": 30, "tags": ["bd", "control"], "note": "Estructura de control dentro de SQL: crea la base solo si no existe."}, {"line": 51, "tags": ["bd", "control"], "note": "Igual para la tabla de HU-02: por eso la app se actualiza sola en una base que ya existía."}, {"line": 59, "tags": ["bd"], "note": "Llave foránea: cada sesión pertenece a un usuario que sí existe."}]}, {"path": "Modelos/Usuario.cs", "lang": "cs", "layer": "Modelo", "summary": "Una fila de usuarios convertida en objeto C#.", "code": "namespace MisTareas.Modelos\n{\n    // Representa un registro de la tabla dbo.usuarios\n    public class Usuario\n    {\n        public int Id { get; set; }\n        public string Nombre { get; set; }\n        public string Correo { get; set; }\n        public string PasswordHash { get; set; }\n        public DateTime FechaAlta { get; set; }\n    }\n}", "marks": [{"line": 4, "tags": ["bd"], "note": "Modelo: una fila de <code>dbo.usuarios<\/code> convertida en objeto que viaja entre capas."}]}, {"path": "BaseDatos/script.sql", "lang": "sql", "layer": "Base de datos", "summary": "Definición de las tablas usuarios y sesiones.", "code": "-- HU-01 · Registro con datos mínimos\n-- Script para SQL Server / LocalDB\n-- (La app lo crea sola al iniciar; este script es para revisarlo o ejecutarlo a mano\n--  desde Ver > Explorador de objetos de SQL Server en Visual Studio.)\n\nIF DB_ID('MisTareasDB') IS NULL\n    CREATE DATABASE MisTareasDB;\nGO\n\nUSE MisTareasDB;\nGO\n\nIF OBJECT_ID('dbo.usuarios', 'U') IS NULL\nBEGIN\n    CREATE TABLE dbo.usuarios (\n        id            INT IDENTITY(1,1) PRIMARY KEY,\n        nombre        NVARCHAR(100) NOT NULL,\n        correo        NVARCHAR(150) NOT NULL,\n        password_hash NVARCHAR(255) NOT NULL,   -- Nunca la contraseña en texto plano\n        fecha_alta    DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),\n        CONSTRAINT UQ_usuarios_correo UNIQUE (correo)\n    );\nEND\nGO\n\n-- HU-02 · Sesiones recordadas (\"Recordarme\")\n-- Guarda el hash de un token aleatorio; el token real queda en el equipo del alumno.\nIF OBJECT_ID('dbo.sesiones', 'U') IS NULL\nBEGIN\n    CREATE TABLE dbo.sesiones (\n        id         INT IDENTITY(1,1) PRIMARY KEY,\n        token_hash CHAR(64)  NOT NULL,\n        usuario_id INT       NOT NULL,\n        creada     DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),\n        CONSTRAINT UQ_sesiones_token UNIQUE (token_hash),\n        CONSTRAINT FK_sesiones_usuarios FOREIGN KEY (usuario_id)\n            REFERENCES dbo.usuarios(id) ON DELETE CASCADE\n    );\nEND\nGO\n\n-- Usuario de prueba para el caso \"correo duplicado\": la app lo inserta al iniciar\n-- (prueba@iedep.edu.mx, contraseña 12345678; el hash lo genera la app con PBKDF2)\n\n-- Consultas útiles para la revisión:\n-- SELECT id, nombre, correo, LEFT(password_hash, 20) + '...' AS hash, fecha_alta FROM dbo.usuarios;\n-- DELETE FROM dbo.usuarios WHERE correo = 'ana@iedep.edu.mx';", "marks": [{"line": 15, "tags": ["bd"], "note": "Tabla de HU-01."}, {"line": 21, "tags": ["bd"], "note": "La base impide correos repetidos aunque el código fallara."}, {"line": 30, "tags": ["bd"], "note": "Tabla nueva de HU-02."}, {"line": 37, "tags": ["bd"], "note": "Si se borra un usuario, se borran sus sesiones."}]}], "traces": [{"name": "Entrar con datos correctos", "steps": [{"file": 0, "line": 17, "tags": ["bd"], "title": "Arranca la app", "text": "Antes de mostrar cualquier ventana se verifica que existan la base y las tablas.", "decision": null}, {"file": 0, "line": 39, "tags": ["control"], "title": "Entra al ciclo principal", "text": "Todo lo que sigue se repetirá si el alumno cierra sesión.", "decision": null}, {"file": 0, "line": 44, "tags": ["bd"], "title": "¿Hay sesión recordada?", "text": "Se pregunta a la capa de Datos.", "decision": null}, {"file": 9, "line": 84, "tags": ["control"], "title": "Busca el archivo de sesión", "text": "Es la primera vez en este equipo: no hay archivo.", "decision": "!File.Exists(Archivo) → <b>verdadero<\/b> · return null"}, {"file": 0, "line": 51, "tags": ["control"], "title": "Decide mostrar el login", "text": "Como no hay sesión, se abre <code>FrmLogin<\/code> y el código espera en <code>ShowDialog()<\/code>.", "decision": "usuario == null → <b>verdadero<\/b>"}, {"file": 2, "line": 46, "tags": ["control"], "title": "El alumno pulsa Entrar", "text": "Primero se valida que haya texto en ambos campos.", "decision": "correo.Length == 0 || password.Length == 0 → <b>falso<\/b>"}, {"file": 2, "line": 55, "tags": ["bd"], "title": "Pide verificar", "text": "El formulario delega en la capa de Datos.", "decision": null}, {"file": 8, "line": 61, "tags": ["bd"], "title": "SELECT por correo", "text": "SQL Server busca la fila cuyo correo coincide con <code>@correo<\/code>.", "decision": null}, {"file": 8, "line": 66, "tags": ["control", "bd"], "title": "¿Encontró la fila?", "text": "Sí: <code>Leer()<\/code> convierte la fila en un objeto <code>Usuario<\/code>.", "decision": "lector.Read() → <b>verdadero<\/b> · Leer(lector)"}, {"file": 10, "line": 31, "tags": ["seg"], "title": "Compara los hashes", "text": "El hash calculado con lo que escribió coincide con el guardado.", "decision": "FixedTimeEquals → <b>true<\/b>"}, {"file": 2, "line": 57, "tags": ["control"], "title": "Usuario válido", "text": "Recibe un <code>Usuario<\/code>, así que no muestra error y llama a <code>Entrar()<\/code>.", "decision": "usuario == null → <b>falso<\/b>"}, {"file": 2, "line": 91, "tags": ["control"], "title": "¿Recordarme?", "text": "La casilla está marcada.", "decision": "chkRecordarme.Checked → <b>verdadero<\/b>"}, {"file": 9, "line": 27, "tags": ["bd"], "title": "INSERT en sesiones", "text": "Se guarda el hash del código aleatorio ligado al id del alumno.", "decision": null}, {"file": 2, "line": 95, "tags": ["ui"], "title": "Cierra el login con éxito", "text": "El <code>ShowDialog()<\/code> de <code>Program.cs<\/code> termina y devuelve OK.", "decision": null}, {"file": 2, "line": 73, "tags": ["control"], "title": "finally siempre corre", "text": "Aunque el formulario ya se cerró, al salir del <code>try<\/code> se rehabilita el botón.", "decision": null}, {"file": 0, "line": 61, "tags": ["ui"], "title": "Abre Mis pendientes", "text": "Con el usuario que entró. Fin del recorrido.", "decision": null}]}, {"name": "Contraseña incorrecta", "steps": [{"file": 2, "line": 46, "tags": ["control"], "title": "Ambos campos tienen texto", "text": "La validación pasa.", "decision": "correo.Length == 0 || password.Length == 0 → <b>falso<\/b>"}, {"file": 2, "line": 55, "tags": ["bd"], "title": "Pide verificar", "text": "Se llama a la capa de Datos.", "decision": null}, {"file": 8, "line": 66, "tags": ["control", "bd"], "title": "El correo sí existe", "text": "El <code>SELECT<\/code> encuentra la fila.", "decision": "lector.Read() → <b>verdadero<\/b>"}, {"file": 8, "line": 75, "tags": ["control"], "title": "No hay retorno temprano", "text": "Como el usuario existe, se sigue a verificar la contraseña.", "decision": "usuario == null → <b>falso<\/b>"}, {"file": 10, "line": 30, "tags": ["seg"], "title": "Recalcula el hash", "text": "Con la contraseña equivocada sale un hash distinto.", "decision": null}, {"file": 10, "line": 31, "tags": ["seg"], "title": "Los hashes no coinciden", "text": "", "decision": "FixedTimeEquals → <b>false<\/b>"}, {"file": 8, "line": 76, "tags": ["control", "seg"], "title": "El ternario devuelve null", "text": "El formulario no sabe si falló el correo o la contraseña.", "decision": "Verificar(...) → <b>false<\/b> · null"}, {"file": 2, "line": 57, "tags": ["control"], "title": "Muestra el error", "text": "«Correo o contraseña incorrectos.» y borra la contraseña.", "decision": "usuario == null → <b>verdadero<\/b>"}, {"file": 2, "line": 63, "tags": ["control"], "title": "return dentro del try", "text": "Sale del método sin llamar a <code>Entrar()<\/code>.", "decision": null}, {"file": 2, "line": 73, "tags": ["control"], "title": "finally rehabilita el botón", "text": "Aunque se salió con <code>return<\/code>, el <code>finally<\/code> se ejecuta.", "decision": null}]}, {"name": "Campos vacíos", "steps": [{"file": 2, "line": 43, "tags": ["ui"], "title": "Lee los campos", "text": "Un correo de puros espacios queda vacío después de <code>Trim()<\/code>.", "decision": null}, {"file": 2, "line": 46, "tags": ["control"], "title": "Algún campo vacío", "text": "Basta con uno.", "decision": "correo.Length == 0 || password.Length == 0 → <b>verdadero<\/b>"}, {"file": 2, "line": 49, "tags": ["control"], "title": "Sale antes del try", "text": "Muestra «Escribe tu correo y tu contraseña.» y termina. La base nunca se consulta y el <code>finally<\/code> no corre: el botón nunca se deshabilitó.", "decision": null}]}, {"name": "Abrir con sesión recordada", "steps": [{"file": 0, "line": 44, "tags": ["bd"], "title": "¿Hay sesión recordada?", "text": "El alumno entró ayer con Recordarme.", "decision": null}, {"file": 9, "line": 42, "tags": ["control"], "title": "Hay archivo", "text": "Se leyó el código de <code>sesion.dat<\/code>.", "decision": "token == null → <b>falso<\/b>"}, {"file": 9, "line": 47, "tags": ["bd"], "title": "SELECT con JOIN", "text": "Busca el hash del código en <code>sesiones<\/code> y trae los datos del alumno de <code>usuarios<\/code>.", "decision": null}, {"file": 9, "line": 56, "tags": ["control", "bd"], "title": "La sesión es válida", "text": "", "decision": "lector.Read() → <b>verdadero<\/b>"}, {"file": 0, "line": 51, "tags": ["control"], "title": "Se salta el login", "text": "Ya tenemos usuario.", "decision": "usuario == null → <b>falso<\/b>"}, {"file": 0, "line": 61, "tags": ["ui"], "title": "Directo a Mis pendientes", "text": "Criterio de aceptación: la sesión se mantiene abierta.", "decision": null}]}, {"name": "Cerrar sesión", "steps": [{"file": 4, "line": 33, "tags": ["bd"], "title": "Clic en Cerrar sesión", "text": "Se pide a la capa de Datos que borre la sesión.", "decision": null}, {"file": 9, "line": 73, "tags": ["bd"], "title": "DELETE en sesiones", "text": "La fila desaparece de la base.", "decision": null}, {"file": 9, "line": 79, "tags": ["control"], "title": "Borra el archivo del equipo", "text": "", "decision": null}, {"file": 4, "line": 42, "tags": ["ui"], "title": "Levanta la bandera", "text": "Y cierra la ventana.", "decision": null}, {"file": 0, "line": 64, "tags": ["control"], "title": "No sale de la app", "text": "Como sí cerró sesión, no hay <code>return<\/code>.", "decision": "!pendientes.CerroSesion → <b>falso<\/b>"}, {"file": 0, "line": 39, "tags": ["control"], "title": "Otra vuelta del while", "text": "<code>Recuperar()<\/code> ya no encuentra archivo y se muestra el login.", "decision": null}]}], "quiz": [{"src": "FrmLogin.cs · Entrar()", "code": "if (chkRecordarme.Checked)\n    Sesion.Recordar(usuario.Id);", "answer": "if", "why": "Una sola condición booleana decide si se guarda la sesión."}, {"src": "FrmLogin.cs · btnEntrar_Click()", "code": "if (correo.Length == 0 || password.Length == 0)", "answer": "if con ||", "why": "Dos condiciones unidas con || (o): basta que una sea verdadera."}, {"src": "UsuarioRepositorio.cs · ObtenerPorCorreo()", "code": "return lector.Read() ? Leer(lector) : null;", "answer": "ternario ? :", "why": "Elige entre dos valores en una sola línea: condición ? si verdadero : si falso."}, {"src": "Program.cs · Main()", "code": "while (true)\n{\n    ...\n    if (!pendientes.CerroSesion)\n        return;\n}", "answer": "while", "why": "Repite el bloque; las salidas son los return de adentro."}, {"src": "FrmLogin.cs · btnEntrar_Click()", "code": "try { ... }\ncatch (Exception ex) { ... }\nfinally { btnEntrar.Enabled = true; }", "answer": "try / catch / finally", "why": "Atrapa errores de la base y garantiza que el botón vuelva a habilitarse."}, {"src": "UsuarioRepositorio.cs", "code": "using (var cn = Conexion.Abrir())\nusing (var cmd = new SqlCommand(sql, cn))", "answer": "using", "why": "Garantiza que la conexión se cierre al terminar, haya error o no."}, {"src": "Conexion.cs · Inicializar()", "code": "IF OBJECT_ID('dbo.sesiones', 'U') IS NULL\nBEGIN\n    CREATE TABLE dbo.sesiones (...)\nEND", "answer": "IF de SQL", "why": "La decisión la toma SQL Server: crea la tabla solo si no existe."}], "stats": {"lines": 1293, "total": 59, "control": {"if": 27, "while": 1, "try": 5, "catch": 5, "finally": 1, "using (…)": 22, "ternario ? :": 4}}};
+
+const TAGNAME = {bd:"Base de datos", control:"Control", seg:"Seguridad", ui:"Interfaz"};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tagChips = tags => tags.map(t => `<span class="t t-${t}">${TAGNAME[t]}</span>`).join("");
+
+/* ---------- Resaltado de sintaxis ---------- */
+const CS_KW = new Set("using namespace public private internal protected static class partial readonly const string int bool double var new return if else while for foreach try catch finally throw null true false void this base override get set out ref in is as default object byte char decimal long float".split(" "));
+const SQL_KW = new Set("IF IS NULL NOT CREATE DATABASE USE GO TABLE INT IDENTITY PRIMARY KEY NVARCHAR CHAR DATETIME2 DEFAULT CONSTRAINT UNIQUE FOREIGN REFERENCES ON DELETE CASCADE BEGIN END SELECT FROM WHERE JOIN INSERT INTO VALUES OUTPUT INSERTED AS LEFT AND OR COUNT DB_ID OBJECT_ID SYSUTCDATETIME".split(" "));
+
+function emitter(){
+  const lines = [""];
+  const emit = (text, cls) => {
+    text.split("\n").forEach((p, i) => {
+      if (i > 0) lines.push("");
+      if (p) lines[lines.length - 1] += cls ? `<span class="${cls}">${esc(p)}</span>` : esc(p);
+    });
+  };
+  return {lines, emit};
+}
+function run(src, re, classify){
+  const {lines, emit} = emitter();
+  let last = 0, m;
+  re.lastIndex = 0;
+  while ((m = re.exec(src))){
+    if (m.index > last) emit(src.slice(last, m.index));
+    emit(m[0], classify(m));
+    last = re.lastIndex;
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  if (last < src.length) emit(src.slice(last));
+  return lines;
+}
+function highlight(src, lang){
+  if (lang === "cs") return run(src,
+    /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|((?:\$@|@\$|@)"(?:[^"]|"")*")|(\$?"(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])')|(\b\d[\d_]*(?:\.\d+)?[fFdDmM]?\b)|([A-Za-z_]\w*)/g,
+    m => (m[1]||m[2]) ? "c-com" : (m[3]||m[4]||m[5]) ? "c-str" : m[6] ? "c-num" : CS_KW.has(m[0]) ? "c-kw" : /^[A-Z]/.test(m[0]) ? "c-ty" : "");
+  if (lang === "sql") return run(src,
+    /(--[^\n]*)|('(?:[^']|'')*')|(\b\d+\b)|([A-Za-z_]\w*)/g,
+    m => m[1] ? "c-com" : m[2] ? "c-str" : m[3] ? "c-num" : (SQL_KW.has(m[0]) ? "c-kw" : ""));
+  return run(src,
+    /(<!--[\s\S]*?-->)|(<\/?[\w.:]+)|(\/?>)|("[^"]*")/g,
+    m => m[1] ? "c-com" : (m[2]||m[3]) ? "c-kw" : "c-str");
+}
+const HL = {};
+function hl(i){ return HL[i] || (HL[i] = highlight(DATA.files[i].code, DATA.files[i].lang)); }
+const fileIndex = path => DATA.files.findIndex(f => f.path === path);
+
+/* ---------- Datos del encabezado ---------- */
+(function(){
+  const s = DATA.stats;
+  document.getElementById("facts").innerHTML =
+    `<span><b>${DATA.files.length}</b> archivos</span><span><b>${s.lines}</b> líneas</span><span><b>2</b> tablas</span><span><b>5</b> consultas en el flujo del login</span><span><b>${s.total}</b> estructuras de control</span>`;
+})();
+
+/* ---------- Visor de código ---------- */
+const viewer = document.getElementById("viewer");
+const tree = document.getElementById("tree");
+let current = 0;
+
+(function buildTree(){
+  let html = "", lastDir = null;
+  DATA.files.forEach((f, i) => {
+    const parts = f.path.split("/");
+    const dir = parts.length > 1 ? parts[0] : "";
+    if (dir !== lastDir){ html += `<div class="dir">${dir ? esc(dir) + "/" : "MisTareas/"}</div>`; lastDir = dir; }
+    const c = {bd:0, control:0, seg:0};
+    f.marks.forEach(m => m.tags.forEach(t => { if (t in c) c[t]++; }));
+    const cnt = ["bd","control","seg"].filter(t => c[t]).map(t => `<span class="cnt cnt-${t}" title="${TAGNAME[t]}">${c[t]}</span>`).join("");
+    html += `<button type="button" class="${dir ? "in" : ""}" data-i="${i}"><span class="nm">${esc(parts[parts.length-1])}</span>${cnt}</button>`;
+  });
+  tree.innerHTML = html;
+  tree.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) openFile(+b.dataset.i); });
+})();
+
+function openFile(i, line){
+  current = i;
+  const f = DATA.files[i];
+  tree.querySelectorAll("button[data-i]").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i ? "true" : "false"));
+  document.getElementById("vfile").textContent = "MisTareas/" + f.path;
+  document.getElementById("vlayer").textContent = f.layer;
+  document.getElementById("vsum").textContent = f.summary;
+  const byLine = {};
+  f.marks.forEach((m, k) => byLine[m.line] = {...m, n: k + 1});
+  const code = document.getElementById("vcode");
+  code.innerHTML = hl(i).map((h, k) => {
+    const n = k + 1, mk = byLine[n];
+    return `<div class="k-ln${mk ? " mk" : ""}" id="L${n}" data-line="${n}"${mk ? ` data-tags="${mk.tags.join(" ")}" data-main="${mk.tags[0]}"` : ""}><span class="k-no">${n}</span><span class="k-tx">${h || " "}</span>${mk ? `<span class="k-pin">${mk.n}</span>` : ""}</div>`;
+  }).join("");
+  code.scrollTop = 0;
+  document.getElementById("vnotes").innerHTML = f.marks.map((m, k) =>
+    `<li data-tags="${m.tags.join(" ")}" data-main="${m.tags[0]}"><button type="button" data-line="${m.line}"><span class="pin">${k+1}</span><span class="tg">${tagChips(m.tags)}</span><span class="ln">línea ${m.line}</span><span class="nt">${m.note}</span></button></li>`).join("");
+  if (line) goLine(line);
+}
+function goLine(n){
+  const code = document.getElementById("vcode");
+  const el = code.querySelector(`[data-line="${n}"]`);
+  if (!el) return;
+  code.scrollTop = Math.max(0, el.offsetTop - code.clientHeight / 3);
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+document.getElementById("vnotes").addEventListener("click", e => { const b = e.target.closest("button[data-line]"); if (b) goLine(+b.dataset.line); });
+document.getElementById("focus").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  viewer.dataset.focus = b.dataset.f;
+  document.querySelectorAll("#focus button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+});
+
+/* ---------- Diagrama ---------- */
+document.querySelectorAll(".dg-node").forEach(g => {
+  const go = () => { openFile(fileIndex(g.dataset.file)); document.getElementById("codigo").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
+  g.addEventListener("click", go);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+});
+
+/* ---------- Traza ---------- */
+let tr = 0, st = 0;
+const scen = document.getElementById("scen");
+scen.innerHTML = DATA.traces.map((t, i) => `<button class="k-chip" type="button" data-i="${i}" aria-pressed="${i===0}">${esc(t.name)}</button>`).join("");
+scen.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; tr = +b.dataset.i; st = 0;
+  scen.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); renderTrace(); });
+
+function renderTrace(){
+  const t = DATA.traces[tr], s = t.steps[st], f = DATA.files[s.file];
+  document.getElementById("tbar").style.width = ((st + 1) / t.steps.length * 100) + "%";
+  document.getElementById("tcount").textContent = `Paso ${st + 1} de ${t.steps.length}`;
+  document.getElementById("tfile").textContent = f.path + " · línea " + s.line;
+  document.getElementById("ttitle").textContent = s.title;
+  document.getElementById("ttags").innerHTML = tagChips(s.tags);
+  document.getElementById("ttext").innerHTML = s.text;
+  const dec = document.getElementById("tdec");
+  if (s.decision){ dec.hidden = false; dec.innerHTML = s.decision; } else dec.hidden = true;
+  const lines = hl(s.file), a = Math.max(1, s.line - 3), b = Math.min(lines.length, s.line + 3);
+  let html = "";
+  for (let n = a; n <= b; n++) html += `<div class="k-ln${n === s.line ? " mk cur" : ""}"${n === s.line ? ` data-main="${s.tags[0]}"` : ""}><span class="k-no">${n}</span><span class="k-tx">${lines[n-1] || " "}</span></div>`;
+  document.getElementById("tsnip").innerHTML = html;
+  document.getElementById("tprev").disabled = st === 0;
+  document.getElementById("tnext").disabled = st === t.steps.length - 1;
+}
+document.getElementById("tprev").addEventListener("click", () => { if (st > 0){ st--; renderTrace(); } });
+document.getElementById("tnext").addEventListener("click", () => { if (st < DATA.traces[tr].steps.length - 1){ st++; renderTrace(); } });
+document.getElementById("topen").addEventListener("click", () => {
+  const s = DATA.traces[tr].steps[st]; openFile(s.file, s.line);
+  document.getElementById("codigo").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+});
+document.querySelector(".k-trace").addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") document.getElementById("tnext").click();
+  if (e.key === "ArrowLeft") document.getElementById("tprev").click();
+});
+
+/* ---------- Inyección SQL ---------- */
+const inj = document.getElementById("inj");
+function renderInj(){
+  const v = inj.value;
+  const base = "SELECT id, nombre, correo, password_hash, fecha_alta\nFROM dbo.usuarios\nWHERE correo = ";
+  document.getElementById("injbad").innerHTML = esc(base) + "'" + `<mark>${esc(v)}</mark>` + "'";
+  document.getElementById("injok").innerHTML = esc(base) + "@correo\n\n-- valor que viaja aparte:\n@correo = N'" + `<mark class="safe">${esc(v.replace(/'/g, "''"))}</mark>` + "'";
+  const out = document.getElementById("injv");
+  if (v.includes("'")){
+    out.className = "k-verdict bad";
+    out.textContent = "Concatenado, la comilla cierra el valor y el resto se ejecuta como SQL. Con OR 1=1 la condición es verdadera para todas las filas y -- comenta lo que sigue. Con parámetro, es solo un texto raro que no coincide con ningún correo.";
+  } else {
+    out.className = "k-verdict ok";
+    out.textContent = "Sin comillas las dos versiones buscan lo mismo. El riesgo aparece en cuanto el texto trae una comilla: por eso el proyecto usa parámetros siempre, no solo cuando parece peligroso.";
+  }
+}
+inj.addEventListener("input", renderInj);
+
+/* ---------- Estructuras de control ---------- */
+(function(){
+  const s = DATA.stats.control;
+  document.getElementById("stats").innerHTML = Object.entries(s).map(([k, v]) => `<div><b>${v}</b><span>${esc(k)}</span></div>`).join("");
+  const OPTS = ["if", "if con ||", "ternario ? :", "while", "try / catch / finally", "using", "IF de SQL"];
+  const Q = DATA.quiz;
+  let ok = 0, done = 0;
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = Q.map((q, i) => `<div class="k-card" data-i="${i}"><div class="src">${esc(q.src)}</div><pre>${esc(q.code)}</pre><div class="k-opts">${OPTS.map(o => `<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div class="k-fb" hidden></div></div>`).join("");
+  const score = document.getElementById("score");
+  quiz.addEventListener("click", e => {
+    const b = e.target.closest("button[data-o]"); if (!b || b.disabled) return;
+    const card = b.closest(".k-card"), q = Q[+card.dataset.i];
+    const right = b.dataset.o === q.answer;
+    card.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.o === q.answer) x.classList.add("right"); });
+    if (!right) b.classList.add("wrong");
+    const fb = card.querySelector(".k-fb"); fb.hidden = false;
+    fb.innerHTML = `<b>${right ? "Correcto." : "Es " + esc(q.answer) + "."}</b> ${q.why}`;
+    done++; if (right) ok++;
+    score.textContent = `Aciertos: ${ok} de ${done}` + (done === Q.length ? ` · reto completo` : "");
+  });
+})();
+
+/* ---------- Inicio ---------- */
+openFile(fileIndex("Formularios/FrmLogin.cs"));
+renderTrace();
+renderInj();
+</script>
+
+</body>
+</html>
