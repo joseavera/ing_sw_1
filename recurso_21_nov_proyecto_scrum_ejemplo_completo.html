@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurso — Un proyecto Scrum de principio a fin</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .support-logo { height: 58px; width: auto; float: right; margin-left: 1rem; }
+  figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--guinda); color: var(--white); border-radius: var(--radius-lg); padding: .8rem 1rem; text-align: center; }
+  .kpi .n { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+  .kpi .l { font-family: var(--font-ui); font-size: .76rem; opacity: .85; display: block; margin-top: .3rem; }
+  .kpi.alt { background: #8a3a74; }
+
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+  .col { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem; }
+  .col h4 { margin: 0 0 .6rem; font-family: var(--font-ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--guinda-dark); }
+  .col.done { border-top: 4px solid #2e7d4f; } .col.prog { border-top: 4px solid #e0a400; } .col.todo { border-top: 4px solid var(--border-strong); }
+  .tk { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--guinda); border-radius: var(--radius-md); padding: .65rem .8rem; margin-bottom: .5rem; font-size: .88rem; line-height: 1.45; box-shadow: var(--shadow-sm); }
+  .tk b { display: block; color: var(--ink); }
+  .tk .pt { display: inline-block; margin-top: .3rem; background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: 999px; padding: .1rem .6rem; font-family: var(--font-ui); font-size: .74rem; font-weight: 700; color: var(--guinda-dark); }
+  .tk .st { font-family: var(--font-ui); font-size: .76rem; color: var(--ink-muted); display: block; margin-top: .2rem; }
+  .epic { background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: var(--radius-md); padding: .6rem 1rem; font-family: var(--font-ui); font-size: .88rem; color: var(--guinda-dark); margin-bottom: .8rem; }
+  .epic strong { text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; margin-right: .5rem; color: var(--guinda-mid); }
+
+  .qs { list-style: none; padding: 0; margin: 1rem 0; counter-reset: q; }
+  .qs > li { counter-increment: q; background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.2rem 1rem 3.6rem; margin-bottom: .8rem; position: relative; box-shadow: var(--shadow-sm); }
+  .qs > li::before { content: counter(q); position: absolute; left: 1rem; top: 1rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--guinda); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-weight: 700; }
+  .qs .qt { font-size: 1rem; line-height: 1.55; color: var(--ink); margin: 0 0 .6rem; }
+  .qs details summary { cursor: pointer; font-family: var(--font-ui); font-weight: 600; font-size: .85rem; color: var(--guinda); }
+  .qs details .ans { margin-top: .5rem; padding: .7rem 1rem; background: var(--white); border-left: 4px solid var(--guinda); border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: .93rem; line-height: 1.55; color: var(--ink-secondary); }
+
+  .cert { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .cert .cn { font-family: var(--font-ui); font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--guinda-mid); font-weight: 700; }
+  .cert .ct { font-size: 1.02rem; line-height: 1.6; margin: .3rem 0 .8rem; color: var(--ink); }
+  .cert .opt { display: block; width: 100%; text-align: left; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: .7rem .95rem; margin-bottom: .45rem; font-size: .95rem; line-height: 1.5; cursor: pointer; font-family: var(--font-body); color: var(--ink); }
+  .cert .opt:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .cert .opt.good { border-color: #2e7d4f; background: #e9f7ee; }
+  .cert .opt.bad { border-color: #c0392b; background: #fdecec; }
+  .cert .exp { display: none; margin-top: .5rem; font-size: .9rem; line-height: 1.6; color: var(--ink-secondary); background: var(--white); border-left: 4px solid var(--guinda); padding: .7rem 1rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+  .cert.done .exp { display: block; }
+
+  .req { background: var(--white); border: 2px dashed var(--guinda); border-radius: var(--radius-lg); padding: .9rem 1.2rem; margin: 1rem 0; }
+  .req .who { font-family: var(--font-ui); font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--guinda-mid); font-weight: 700; }
+  .req p { margin: .3rem 0 0; font-size: .98rem; line-height: 1.55; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+  .pb .tk { display: flex; gap: .7rem; align-items: flex-start; }
+  .pb .rk { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--guinda); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-weight: 700; font-size: .8rem; }
+  .col.lock { border-top: 4px solid var(--guinda); }
+  .col.free { border-top: 4px solid #e0a400; }
+  .col .sub { font-family: var(--font-ui); font-size: .76rem; color: var(--ink-muted); margin: -.3rem 0 .6rem; display: block; }
+
+  .notes { margin: .5rem 0 0; padding-left: 1.2rem; font-size: .93rem; line-height: 1.6; }
+  .story b { font-weight: 400; font-style: italic; }
+  .story .ttl { display: block; font-family: var(--font-ui); font-style: normal; font-weight: 700; font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--guinda-mid); margin-bottom: .25rem; }
+
+  .plan { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin: 1rem 0; }
+  .plan .it { display: flex; align-items: center; gap: .7rem; background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--guinda); border-radius: var(--radius-md); padding: .55rem .8rem; margin-bottom: .45rem; font-size: .92rem; cursor: pointer; }
+  .plan .it input { accent-color: var(--guinda); width: 1.1rem; height: 1.1rem; flex: none; }
+  .plan .it .nm { flex: 1; line-height: 1.4; }
+  .plan .it .nm small { display: block; font-family: var(--font-ui); font-size: .74rem; color: var(--ink-muted); }
+  .plan .it .pt { background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: 999px; padding: .1rem .65rem; font-family: var(--font-ui); font-size: .76rem; font-weight: 700; color: var(--guinda-dark); }
+  .meter { height: 18px; background: var(--white); border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; margin: .7rem 0 .4rem; position: relative; }
+  .meter .fill { height: 100%; width: 0; background: #2e7d4f; transition: width .25s, background .25s; }
+  .meter .line { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+  .plan .msg { font-family: var(--font-ui); font-size: .88rem; font-weight: 700; padding: .5rem .85rem; border-radius: var(--radius-md); }
+  .plan .msg.ok { background: #e9f7ee; color: #1f6b3d; border: 1px solid #2e7d4f; } .plan .msg.warn { background: #fff4d6; color: #7a5600; border: 1px solid #e0a400; } .plan .msg.bad { background: #fdecec; color: #a52a1f; border: 1px solid #c0392b; }
+
+  .sortq { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem 1.1rem; margin-bottom: .6rem; }
+  .sortq p { margin: 0 0 .5rem; font-size: .95rem; line-height: 1.55; }
+  .sortq .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sortq button { font-family: var(--font-ui); font-size: .82rem; font-weight: 600; background: var(--white); border: 1.5px solid var(--border-strong); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; color: var(--ink-secondary); }
+  .sortq button:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .sortq .fb { font-family: var(--font-ui); font-size: .84rem; margin-top: .45rem; }
+  .sortq.ok { border-color: #2e7d4f; background: #e9f7ee; } .sortq.no { border-color: #c0392b; background: #fdecec; }
+  .sortq .fb.ok { color: #1f6b3d; } .sortq .fb.no { color: #a52a1f; }
+  .storycard { background: var(--white); border: 2px dashed var(--guinda); border-radius: var(--radius-lg); padding: .8rem 1.2rem; margin: 1rem 0 .6rem; font-size: .98rem; line-height: 1.55; }
+  .storycard .who { font-family: var(--font-ui); font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--guinda-mid); font-weight: 700; }
+  .plan h5 { margin: 0 0 .5rem; font-family: var(--font-ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--guinda-dark); }
+  .plan h5 span { display: block; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink-muted); font-size: .76rem; margin-top: .1rem; }
+
+  .rv { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem 1.1rem; margin-bottom: .6rem; }
+  .rv .hd { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; margin-bottom: .4rem; }
+  .rv .hd b { font-size: .98rem; }
+  .rv .hd .pt { background: var(--guinda-light); border: 1px solid #D8A8BA; border-radius: 999px; padding: .1rem .65rem; font-family: var(--font-ui); font-size: .76rem; font-weight: 700; color: var(--guinda-dark); white-space: nowrap; }
+  .rv .st { font-size: .88rem; line-height: 1.5; color: var(--ink-secondary); }
+  .rv .st em { font-style: normal; font-weight: 700; font-family: var(--font-ui); font-size: .78rem; }
+  .rv .yes { color: #1f6b3d; } .rv .not { color: #a52a1f; }
+  .rv .row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+  .rv button { font-family: var(--font-ui); font-size: .82rem; font-weight: 600; background: var(--white); border: 1.5px solid var(--border-strong); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; color: var(--ink-secondary); }
+  .rv button:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .rv .fb { font-family: var(--font-ui); font-size: .84rem; margin-top: .45rem; }
+  .rv.ok { border-color: #2e7d4f; background: #e9f7ee; } .rv.no { border-color: #c0392b; background: #fdecec; }
+  .rv .fb.ok { color: #1f6b3d; } .rv .fb.no { color: #a52a1f; }
+
+  .track { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .track { grid-template-columns: repeat(2, 1fr); } }
+  .track .s { background: var(--white); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: .6rem .7rem; font-size: .86rem; line-height: 1.4; text-align: center; }
+  .track .s b { display: block; color: var(--guinda-dark); font-family: var(--font-ui); font-size: .84rem; }
+  .track .s .tg { display: inline-block; margin-top: .3rem; font-family: var(--font-ui); font-size: .7rem; font-weight: 700; letter-spacing: .06em; border-radius: 999px; padding: 0 .55rem; background: var(--guinda-light); border: 1px solid #D8A8BA; color: var(--guinda-dark); }
+  .track .s.now { background: var(--guinda); border-color: var(--guinda); color: var(--white); }
+  .track .s.now b { color: var(--white); } .track .s.now .tg { background: var(--white); }
+  .src { font-family: var(--font-ui); font-size: .74rem; color: var(--ink-muted); line-height: 1.5; margin-top: .4rem; }
+
+  .proc { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin: 1rem 0 .6rem; }
+  @media (max-width: 800px) { .proc { grid-template-columns: repeat(2, 1fr); } }
+  .proc button { font-family: var(--font-ui); font-size: .76rem; font-weight: 600; line-height: 1.3; background: var(--off-white); border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); padding: .55rem .4rem; cursor: pointer; color: var(--ink-secondary); text-align: center; }
+  .proc button .n { display: block; font-size: 1.1rem; color: var(--guinda); font-weight: 700; }
+  .proc button.on { background: var(--guinda); color: var(--white); border-color: var(--guinda); }
+  .proc button.on .n { color: var(--white); }
+  .panel { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.3rem; }
+  .panel h4 { margin: 0 0 .3rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--guinda); }
+  .panel .en { font-family: var(--font-ui); font-size: .76rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .08em; }
+  .io { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: .6rem; }
+  @media (max-width: 700px) { .io { grid-template-columns: 1fr; } }
+  .io div { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .6rem .8rem; font-size: .88rem; line-height: 1.5; }
+  .io b { display: block; font-family: var(--font-ui); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--guinda-mid); margin-bottom: .2rem; }
+
+  .clock { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .5rem .8rem; margin: .8rem 0; font-family: var(--font-ui); font-size: .85rem; color: var(--ink-secondary); }
+  .clock .t { font-size: 1.4rem; font-weight: 700; color: var(--guinda); min-width: 4.2rem; font-variant-numeric: tabular-nums; }
+  .clock button, .navb button { font-family: var(--font-ui); font-size: .8rem; font-weight: 600; background: var(--off-white); border: 1.5px solid var(--border-strong); border-radius: 999px; padding: .35rem .85rem; cursor: pointer; color: var(--guinda); }
+  .clock button:hover, .navb button:hover:not(:disabled) { border-color: var(--guinda-rule); }
+  .navb button:disabled { opacity: .4; cursor: default; }
+  .navb { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .8rem; font-family: var(--font-ui); font-size: .8rem; color: var(--ink-muted); }
+  .hito .say { background: var(--white); border-left: 4px solid var(--guinda); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: .6rem .9rem; margin-top: .6rem; font-size: .93rem; line-height: 1.6; }
+  .hito .say b, .hito .key b { display: block; font-family: var(--font-ui); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--guinda-mid); margin-bottom: .15rem; }
+  .hito .key { background: #fdf4e3; border: 1px solid #e8cf9c; border-radius: var(--radius-md); padding: .6rem .9rem; margin-top: .6rem; font-size: .95rem; }
+  .hito ul { margin: .3rem 0 0; padding-left: 1.2rem; line-height: 1.6; font-size: .92rem; }
+  .hito .ask { margin-top: .6rem; font-size: .92rem; }
+  .hito .ask summary { cursor: pointer; font-family: var(--font-ui); font-weight: 600; font-size: .85rem; color: var(--guinda); }
+  .hito .ask .ans { margin-top: .4rem; padding: .5rem .8rem; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .proc.nine { grid-template-columns: repeat(9, 1fr); }
+  @media (max-width: 900px) { .proc.nine { grid-template-columns: repeat(3, 1fr); } }
+  .proc button.hoy { border-color: #e0a400; }
+  .rol { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .6rem 0; }
+  .rol th, .rol td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: left; vertical-align: top; line-height: 1.5; }
+  .rol th { background: var(--off-white); font-family: var(--font-ui); font-size: .76rem; letter-spacing: .05em; text-transform: uppercase; color: var(--guinda); }
+  @media (max-width: 600px) { .rol th, .rol td { padding: .35rem .4rem; font-size: .82rem; } }
+  .tpl { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; background: var(--off-white); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: .6rem .8rem; margin: .4rem 0; overflow-wrap: anywhere; }
+  .dlg p { margin: .35rem 0; font-size: .92rem; line-height: 1.55; }
+  .dlg b { color: var(--guinda); }
+  .gen label { display: block; font-family: var(--font-ui); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--guinda-mid); margin: .8rem 0 .25rem; }
+  .gen textarea, .gen input[type=text] { width: 100%; box-sizing: border-box; font-family: var(--font-body); font-size: .93rem; padding: .5rem .7rem; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); background: var(--white); color: var(--ink); line-height: 1.5; }
+  .gen textarea { min-height: 4.2rem; resize: vertical; }
+  .gen .acts { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .gen .acts button { font-family: var(--font-ui); font-size: .85rem; font-weight: 600; background: var(--guinda); color: var(--white); border: 0; border-radius: 999px; padding: .5rem 1.1rem; cursor: pointer; }
+  .gen .acts button.alt { background: var(--off-white); color: var(--guinda); border: 1.5px solid var(--border-strong); }
+  #fichaOut { display: none; }
+  @media print { .site-header, .class-hero, .site-footer, section:not(#tallerSec) { display: none !important; } #tallerSec .gen, #tallerSec .acts, #tallerSec p, #tallerSec h2 { display: none !important; } #fichaOut { display: block !important; } }
+
+  .board.b4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) { .board.b4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .board.b4 { grid-template-columns: 1fr; } }
+  .proc.nine { grid-template-columns: repeat(9, 1fr); }
+  @media (max-width: 900px) { .proc.nine { grid-template-columns: repeat(3, 1fr); } }
+  .gl { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .gl { grid-template-columns: 1fr; } }
+  .gl div { background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .6rem .85rem; font-size: .9rem; line-height: 1.5; }
+  .gl b { color: var(--guinda); }
+  .tk.rej { border-left-color: #c0392b; background: #fdecec; }
+  .tk.acc { border-left-color: #2e7d4f; }
+  .slide { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .8rem 0; font-family: var(--font-ui); font-size: .9rem; }
+  .slide input[type=range] { flex: 1; min-width: 160px; accent-color: #4a0e4e; }
+  .slide .d { font-weight: 700; color: var(--guinda); min-width: 5.5rem; }
+  .sprintBox { background: var(--white); border-left: 4px solid var(--guinda); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: .6rem .9rem; font-size: .93rem; line-height: 1.55; margin: .6rem 0; }
+  .sprintBox b { color: var(--guinda); }
+  figure.bd { margin: .8rem 0; } figure.bd svg { width: 100%; height: auto; display: block; }
+  .hito .say table { margin-top: .4rem; }
+  .hito .say .chk { list-style: none; padding-left: 0; }
+  .hito .say .chk li::before { content: "☐ "; color: var(--guinda); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo-wrap"><img src="imagen1.png" alt="Mixtle, mascota del IEDEP"></div>
+  <div class="header-text">
+    <span class="inst-name">Instituto de Educación Digital del Estado de Puebla</span>
+    <span class="doc-title">Recurso de apoyo — Licenciatura en Sistemas Computacionales</span>
+  </div>
+</header>
+
+<section class="class-hero">
+  <span class="class-label">Unidad 2 · Recurso de apoyo · Sábado 21 de noviembre de 2026</span>
+  <h1>Un proyecto Scrum de principio a fin</h1>
+  <span class="class-subtitle">Un ejemplo completo y sencillo, de la idea inicial a la retrospectiva, para que lo usen como modelo al redactar su proyecto integrador.</span>
+  <div class="meta-row">
+    <div class="meta-item">Programa educativo<span>Lic. en Sistemas Computacionales</span></div>
+    <div class="meta-item">Asignatura<span>Ingeniería de Software I</span></div>
+    <div class="meta-item">Fecha<span>Sábado 21 de noviembre de 2026</span></div>
+  </div>
+</section>
+
+<div class="page-wrapper">
+
+  <section class="section">
+    <h2 class="section-title">De qué trata este recurso</h2>
+    <div class="concept-box">
+      <img class="support-logo" src="imagen2.png" alt="Mixtle, mascota de apoyo del IEDEP">
+      <span class="concept-title">Aprender de un ejemplo</span>
+      <p>Para aprender a cocinar, ayuda ver una receta completa de principio a fin antes de inventar la tuya. Este recurso es esa receta: muestra, con un <strong>proyecto de ejemplo</strong>, cada paso de un proyecto con Scrum, y dice cómo se <strong>redacta</strong>. Después, ustedes harán lo mismo con su <strong>proyecto integrador</strong>.</p>
+      <p style="margin-top:.5rem">El proyecto de ejemplo es inventado: <strong>PideCafé</strong>, una aplicación para pedir comida en la cafetería de una escuela sin hacer fila. No es el proyecto de ustedes; es un modelo para copiar la <em>forma</em>, no el contenido.</p>
+    </div>
+
+    <h3 style="font-family:var(--font-display);color:var(--guinda);margin:1.4rem 0 .4rem">Ocho palabras que vamos a usar</h3>
+    <div class="gl">
+      <div><b>Product Owner (PO):</b> la persona que decide qué es lo más valioso y en qué orden se hace.</div>
+      <div><b>Scrum Master (SM):</b> quien cuida que el equipo trabaje bien y quita obstáculos.</div>
+      <div><b>Épica:</b> una meta grande del cliente, que todavía no se puede hacer en un solo paso.</div>
+      <div><b>Historia de usuario:</b> una necesidad pequeña: «Como…, quiero…, para…».</div>
+      <div><b>Product Backlog:</b> la lista ordenada de todas las historias que se quieren hacer.</div>
+      <div><b>Sprint:</b> un periodo corto, de una a dos semanas, para terminar algunas historias.</div>
+      <div><b>Done Criteria:</b> la lista de condiciones que debe cumplir cualquier historia para estar «terminada».</div>
+      <div><b>Velocidad:</b> los puntos de historias terminadas y aceptadas en un sprint.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">El proceso en nueve pasos</h2>
+    <p>Toca cada paso. En cada uno encontrarás tres cosas: <strong>qué es</strong>, <strong>cómo se ve en PideCafé</strong> (con el texto ya redactado) y <strong>tu turno</strong>, que es lo que deben redactar de su proyecto.</p>
+    <div class="proc nine" id="stBtns"></div>
+    <div class="panel hito" id="stPanel"></div>
+    <div class="navb"><button type="button" id="sPrev">← Anterior</button><span id="sCount"></span><button type="button" id="sNext">Siguiente →</button></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Mira un sprint por dentro</h2>
+    <p>Este es el <strong>Sprint 1 de PideCafé</strong>: 10 días de trabajo y 4 historias que el equipo se comprometió a terminar (13 puntos). Mueve la barra para avanzar día por día y observa el tablero y el gráfico de avance (burndown).</p>
+    <div class="slide"><span>Día del sprint:</span><input type="range" id="dayR" min="0" max="10" value="0" aria-label="Día del sprint"><span class="d" id="dayL">Día 0 de 10</span></div>
+    <div class="board b4" id="bd"></div>
+    <div class="sprintBox" id="dayBox"></div>
+    <figure class="bd"><svg id="bdSvg" viewBox="0 0 600 300" role="img" aria-label="Gráfico de burndown del Sprint 1"></svg></figure>
+    <p class="text-muted">La línea punteada es el avance ideal: de 13 puntos a 0 en 10 días. La línea sólida es el avance real del equipo.</p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Reto: ¿en qué paso va esto?</h2>
+    <p>Clasifica cada situación del proyecto de ejemplo.</p>
+    <div id="sortS"></div>
+  </section>
+
+  <section class="section" id="tallerSec">
+    <h2 class="section-title">Tu turno: redacta tu proyecto integrador</h2>
+    <p>Esta plantilla sigue los mismos nueve pasos. Escriban de su proyecto lo que ya tengan y dejen lo demás pendiente: no tiene que estar todo hoy. Pueden pulsar <strong>Cargar ejemplo</strong> para ver la plantilla llena con PideCafé; después hay que <strong>limpiarla</strong> y escribir lo suyo. Al final, <strong>generen el documento</strong>, cópienlo y péguenlo donde lo vayan a entregar, o imprímanlo.</p>
+    <div class="gen" id="gen"></div>
+    <div class="gen"><div class="acts"><button type="button" id="gGen">Generar documento</button><button type="button" class="alt" id="gEx">Cargar ejemplo (PideCafé)</button><button type="button" class="alt" id="gClr">Limpiar</button></div></div>
+    <pre class="tpl" id="fichaOut" style="margin-top:1rem"></pre>
+    <div class="acts gen" id="outActs" style="display:none"><div class="acts"><button type="button" id="gCopy">Copiar texto</button><button type="button" class="alt" id="gPrint">Imprimir o guardar en PDF</button></div></div>
+    <p id="gMsg" class="text-muted" aria-live="polite"></p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Revisa tu redacción antes de entregar</h2>
+    <p>Marca cada punto cuando tu documento lo cumpla.</p>
+    <ul class="qs" style="list-style:none;padding:0" id="chkList"></ul>
+    <p id="chkMsg" class="text-muted" aria-live="polite"></p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Dos preguntas de aplicación</h2>
+    <p class="text-muted" style="margin-top:0">Con el vocabulario del SBOK®, ligadas al ejemplo de PideCafé.</p>
+    <div id="certBox"></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Para llevar</h2>
+    <ul style="line-height:1.7">
+      <li><strong>La idea central:</strong> un proyecto Scrum se cuenta en un orden: visión, equipo, necesidades del cliente, backlog, criterios de «terminado», sprint, revisión y mejora. Es un ciclo que se repite.</li>
+      <li><strong>Producto de hoy:</strong> el documento del proyecto integrador, generado con la plantilla, con lo que ya tengan.</li>
+      <li><strong>Sigue su proyecto real:</strong> las historias de su proyecto llevan identificadores como HU-02 y HU-03; usen el mismo estilo en el documento, y apóyense en la guía de arranque de Jira para llevar cada paso al proyecto en Jira.</li>
+      <li><strong>Importante:</strong> PideCafé es un ejemplo inventado. Si copian palabras suyas sin adaptarlas a su cliente, el documento no servirá. Lo valioso es que cada texto salga de lo que su cliente realmente dijo.</li>
+    </ul>
+    <p class="src">Conceptos y procesos de Scrum: SBOK® Guide de SCRUMstudy. Pasos de Jira: documentación de Atlassian. El proyecto PideCafé, sus personas y sus cifras son ficticios y se usan solo para enseñar.</p>
+  </section>
+
+  </div>
+
+<footer class="site-footer">
+  <span><strong>Instituto de Educación Digital del Estado de Puebla</strong> — Ingeniería de Software I</span>
+  <span>Unidad 2 · Recurso de apoyo · Sábado 21 de noviembre de 2026</span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+
+  /* ---------- Los nueve pasos ---------- */
+  var S = [
+    { t: 'Visión', p: 'Create Project Vision',
+      s: 'La visión es una frase que dice para quién es el proyecto, qué problema resuelve y qué valor da. Es la brújula: cuando haya dudas, se regresa a ella.',
+      e: `<p><strong>Visión:</strong> «Para los estudiantes del plantel, que pierden parte del receso formados en la cafetería, <strong>PideCafé</strong> es una aplicación web que permite pedir con anticipación y recoger sin fila. A diferencia de pedir en el mostrador, nuestro producto ahorra tiempo y avisa cuando el pedido está listo.»</p><p><strong>Ficha:</strong> Nombre: PideCafé · Clave en Jira: PCF · Cliente: encargada de la cafetería · Sprints de 2 semanas.</p>`,
+      m: 'Escribe la visión de tu proyecto con la plantilla de una frase. Añade el nombre, la clave de Jira y quién es el cliente.' },
+    { t: 'Equipo y roles', p: 'Identify Scrum Master and Stakeholder(s) y Form Scrum Team',
+      s: 'En Scrum cada quien tiene un rol claro. El Product Owner decide qué es más valioso; el Scrum Master cuida que se trabaje bien; el equipo construye. El cliente es un interesado (Stakeholder): opina y valida lo entregado.',
+      e: `<table class="rol"><tr><th>Rol</th><th>Quién</th></tr><tr><td>Product Owner</td><td>Ana</td></tr><tr><td>Scrum Master</td><td>Luis</td></tr><tr><td>Equipo de desarrollo</td><td>Mara, Sofía y Diego</td></tr><tr><td>Cliente (Stakeholder)</td><td>Sra. Rosa, encargada de la cafetería</td></tr></table><p><strong>Comunicación:</strong> Daily de lunes a viernes a las 10:00 h, máximo 15 minutos; si no hay reunión, se escribe en el canal #daily.</p>`,
+      m: 'Nombra a tu Product Owner, tu Scrum Master, a los integrantes y al cliente. Indica la hora de la Daily y por dónde se comunican.' },
+    { t: 'Escuchar al cliente y épicas', p: 'Develop Epic(s)',
+      s: 'Antes de escribir tareas se escucha al cliente, con entrevista y observación. De lo que dice salen las épicas: metas grandes que luego se dividen en historias.',
+      e: `<p><strong>Lo que dijo la encargada y se vio en un receso:</strong></p><ul><li>Los estudiantes hacen fila hasta 15 minutos.</li><li>A veces se acaba un platillo y el menú impreso sigue igual.</li><li>Nadie sabe cuándo está listo su pedido.</li></ul><p><strong>Épicas:</strong> E1 Pedir sin fila · E2 Menú del día actualizado · E3 Aviso de pedido listo.</p>`,
+      m: 'Haz la entrevista con tu cliente y anota lo que dijo (hechos, no opiniones). De ahí redacta de 2 a 3 épicas.' },
+    { t: 'Product Backlog', p: 'Create Prioritized Product Backlog',
+      s: 'Cada épica se divide en historias de usuario («Como…, quiero…, para…»). El Product Owner las ordena por valor y el equipo les pone puntos, que miden el esfuerzo relativo. Esa lista ordenada es el Product Backlog.',
+      e: `<table class="rol"><tr><th>ID</th><th>Historia</th><th>Épica</th><th>Pts</th></tr>
+<tr><td>HU-01</td><td>Como estudiante, quiero ver el menú del día, para decidir qué pedir.</td><td>E2</td><td>2</td></tr>
+<tr><td>HU-02</td><td>Como estudiante, quiero iniciar sesión, para que mi pedido quede a mi nombre.</td><td>E1</td><td>3</td></tr>
+<tr><td>HU-03</td><td>Como estudiante, quiero armar un pedido con varios productos, para pedir todo junto.</td><td>E1</td><td>5</td></tr>
+<tr><td>HU-04</td><td>Como encargada, quiero ver los pedidos recibidos, para prepararlos en orden.</td><td>E1</td><td>3</td></tr>
+<tr><td>HU-05</td><td>Como encargada, quiero marcar un pedido como listo, para avisar al estudiante.</td><td>E3</td><td>2</td></tr>
+<tr><td>HU-06</td><td>Como estudiante, quiero recibir un aviso cuando mi pedido esté listo, para recogerlo sin esperar.</td><td>E3</td><td>5</td></tr>
+<tr><td>HU-07</td><td>Como encargada, quiero editar el menú del día, para quitar lo agotado.</td><td>E2</td><td>5</td></tr></table>
+<p><strong>Criterios de aceptación de HU-03:</strong> puedo agregar uno o más productos · veo el total antes de confirmar · no puedo confirmar un pedido vacío.</p>`,
+      m: 'Escribe de 6 a 10 historias con su identificador (HU-xx), ordénalas por valor, ponles puntos con Planning Poker y redacta los criterios de aceptación de las tres primeras.' },
+    { t: 'Done Criteria', p: 'Create Prioritized Product Backlog (salida: Done Criteria)',
+      s: 'Es la lista de condiciones que debe cumplir cualquier historia para considerarse «terminada». Se define una sola vez, entre todo el equipo, y vale para todas las historias. No es lo mismo que los criterios de aceptación, que son propios de cada historia.',
+      e: `<ul class="chk"><li>Otro integrante revisó el código.</li><li>Funciona sin errores en el ambiente de pruebas.</li><li>Se probaron los criterios de aceptación.</li><li>Si se usó código generado con IA, alguien lo leyó, lo entiende y lo probó.</li><li>El Product Owner puede demostrarla en la Sprint Review.</li></ul>`,
+      m: 'Redacta de 4 a 6 condiciones que su equipo se compromete a cumplir antes de mover una historia a «Hecho».' },
+    { t: 'Sprint Planning', p: 'Commit User Stories y Create Sprint Backlog',
+      s: 'Al empezar el sprint, el equipo elige cuántas historias se compromete a terminar, según su capacidad, y escribe el objetivo del sprint. En el primer sprint todavía no hay velocidad propia, así que conviene comprometer con prudencia.',
+      e: `<p><strong>Sprint 1</strong> (2 semanas, 10 días hábiles).</p><p><strong>Objetivo:</strong> «Que un estudiante pueda iniciar sesión, ver el menú y armar un pedido, y que la encargada vea los pedidos.»</p><p><strong>Compromiso (13 puntos):</strong> HU-01 (2) · HU-02 (3) · HU-03 (5) · HU-04 (3). Estas cuatro forman el Sprint Backlog; el resto sigue en el Product Backlog.</p>`,
+      m: 'Elige las historias de tu primer sprint, escribe el objetivo en una frase y anota los puntos comprometidos.' },
+    { t: 'Sprint y Daily', p: 'Conduct Daily Standup',
+      s: 'Durante el sprint, el equipo trabaja y cada día hace una Daily de máximo 15 minutos con tres preguntas: ¿qué terminé?, ¿qué haré hoy?, ¿qué me estorba? Las historias avanzan en el tablero y el burndown muestra cuántos puntos faltan.',
+      e: `<p><strong>Daily de Mara (día 5):</strong> «Terminé el formulario de inicio de sesión (HU-02). Hoy empiezo la pantalla del pedido. Me estorba que no sabemos cuántos caracteres mínimo lleva la contraseña; se lo pregunto a Ana.»</p><p>Mira abajo cómo avanza el Sprint 1 día por día.</p>`,
+      m: 'Escribe un ejemplo de Daily de tu proyecto con las tres preguntas y describe cómo moverán las historias en el tablero.' },
+    { t: 'Sprint Review', p: 'Demonstrate and Validate Sprint',
+      s: 'Al terminar el sprint, el equipo muestra al cliente lo terminado. El Product Owner acepta o rechaza cada historia usando sus criterios de aceptación y los Done Criteria. La velocidad suma solo lo que se aceptó.',
+      e: `<p>Se mostraron las cuatro historias a la Sra. Rosa.</p><ul><li><strong>Aceptadas:</strong> HU-01, HU-02 y HU-04 (8 puntos).</li><li><strong>No aceptada:</strong> HU-03, porque permitía confirmar un pedido vacío. Regresa al Product Backlog.</li></ul><p><strong>Velocidad del Sprint 1: 8 puntos</strong>, aunque el equipo creía haber terminado 13.</p>`,
+      m: 'Registra qué se mostró, qué se aceptó, qué no y por qué, y la velocidad. Si aún no han hecho un sprint, anota cómo lo harán.' },
+    { t: 'Retrospectiva', p: 'Retrospect Sprint',
+      s: 'Es la reunión del equipo para revisar cómo trabajó y acordar mejoras concretas para el siguiente sprint. El objetivo no es buscar culpables, sino mejorar el proceso.',
+      e: `<ul><li><strong>Salió bien:</strong> la Daily puntual y el tablero actualizado.</li><li><strong>A mejorar:</strong> se pasó HU-03 a revisión sin probar todos los criterios.</li><li><strong>Acuerdo:</strong> antes de mover una historia a «En revisión», otro integrante prueba cada criterio con una lista.</li></ul><p><strong>Siguiente paso:</strong> en el Sprint 2 se compromete cerca de 8 puntos (la velocidad real) y se retoma HU-03. El ciclo vuelve a empezar.</p>`,
+      m: 'Escribe qué salió bien, qué mejorar y al menos un acuerdo concreto que se pueda comprobar en el siguiente sprint.' }
+  ];
+  var sb = document.getElementById('stBtns'), sp = document.getElementById('stPanel'), cur = 0;
+  function show(i) {
+    cur = i; var x = S[i];
+    sp.innerHTML = '<span class="en">Paso ' + (i + 1) + ' de ' + S.length + ' · Proceso del SBOK: ' + esc(x.p) + '</span><h4>' + (i + 1) + '. ' + esc(x.t) + '</h4>' +
+      '<p style="margin:.4rem 0"><strong>Qué es, en sencillo.</strong> ' + esc(x.s) + '</p>' +
+      '<div class="say"><b>Cómo se ve en PideCafé (ejemplo)</b>' + x.e + '</div>' +
+      '<div class="key"><b>Tu turno: lo que debes redactar de tu proyecto</b>' + esc(x.m) + '</div>';
+    Array.prototype.forEach.call(sb.children, function (b, k) { b.classList.toggle('on', k === i); });
+    document.getElementById('sPrev').disabled = i === 0;
+    document.getElementById('sNext').disabled = i === S.length - 1;
+    document.getElementById('sCount').textContent = 'Paso ' + (i + 1) + ' de ' + S.length;
+  }
+  S.forEach(function (x, i) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + esc(x.t);
+    b.addEventListener('click', function () { show(i); }); sb.appendChild(b);
+  });
+  document.getElementById('sPrev').addEventListener('click', function () { if (cur > 0) show(cur - 1); });
+  document.getElementById('sNext').addEventListener('click', function () { if (cur < S.length - 1) show(cur + 1); });
+  show(0);
+
+  /* ---------- Simulador del sprint ---------- */
+  var ST = [
+    { id: 'HU-01', t: 'Ver el menú del día', p: 2, prog: 1, rev: 2, done: 3 },
+    { id: 'HU-02', t: 'Iniciar sesión', p: 3, prog: 1, rev: 4, done: 5 },
+    { id: 'HU-03', t: 'Armar un pedido con varios productos', p: 5, prog: 3, rev: 8, done: 9, rej: true },
+    { id: 'HU-04', t: 'Ver los pedidos recibidos (encargada)', p: 3, prog: 4, rev: 7, done: 8 }
+  ];
+  var MSG = [
+    '<b>Sprint Planning.</b> El equipo eligió 4 historias (13 puntos). Objetivo: que un estudiante pueda iniciar sesión, ver el menú y armar un pedido, y que la encargada vea los pedidos.',
+    '<b>Daily.</b> Mara empieza el inicio de sesión (HU-02) y Sofía el menú del día (HU-01). No hay impedimentos.',
+    '<b>Daily.</b> Sofía pasa el menú (HU-01) a revisión; Diego lo revisará con los Done Criteria.',
+    '<b>HU-01 terminada.</b> Cumple los Done Criteria y quedan 11 puntos. Diego empieza a armar el pedido (HU-03).',
+    '<b>Impedimento.</b> Mara pasa el login (HU-02) a revisión. Luis, el Scrum Master, consigue con la encargada la longitud mínima de contraseña. Sofía empieza HU-04.',
+    '<b>HU-02 terminada.</b> Quedan 8 puntos y el gráfico baja.',
+    '<b>Día sin cambios en el tablero.</b> El equipo sigue construyendo HU-03 y HU-04. Es normal que el gráfico se quede plano unos días.',
+    '<b>Daily.</b> HU-04 pasa a revisión.',
+    '<b>HU-04 terminada.</b> HU-03 pasa a revisión. Quedan 5 puntos.',
+    '<b>El equipo da por terminada HU-03.</b> El gráfico llega a 0: parece que se cumplió todo el compromiso.',
+    '<b>Sprint Review.</b> La encargada acepta HU-01, HU-02 y HU-04. No acepta HU-03: dejaba confirmar un pedido vacío, lo que incumple un criterio de aceptación. <strong>Velocidad del Sprint 1: 8 puntos</strong>. HU-03 regresa al Product Backlog. Terminado no es lo mismo que aceptado.'
+  ];
+  var bd = document.getElementById('bd'), dayR = document.getElementById('dayR'), dayL = document.getElementById('dayL'), dayBox = document.getElementById('dayBox'), svg = document.getElementById('bdSvg');
+  function remaining(d) { var r = 0; ST.forEach(function (s) { if (d < s.done) r += s.p; }); return r; }
+  function drawBoard(d) {
+    var cols = [['Por hacer', 'todo', []], ['En progreso', 'prog', []], ['En revisión', 'prog', []], ['Hecho', 'done', []]];
+    ST.forEach(function (s) {
+      var c = d >= s.done ? 3 : (d >= s.rev ? 2 : (d >= s.prog ? 1 : 0));
+      var cls = 'tk', st = '';
+      if (d >= 10 && c === 3) { if (s.rej) { cls += ' rej'; st = '<span class="st">Rechazada en la Review</span>'; } else { cls += ' acc'; st = '<span class="st">Aceptada</span>'; } }
+      cols[c][2].push('<div class="' + cls + '"><b>' + esc(s.id) + ' · ' + esc(s.t) + '</b><span class="pt">' + s.p + ' pts</span>' + st + '</div>');
+    });
+    bd.innerHTML = cols.map(function (c) { return '<div class="col ' + c[1] + '"><h4>' + c[0] + ' (' + c[2].length + ')</h4>' + (c[2].join('') || '<span class="st" style="font-family:var(--font-ui);font-size:.8rem;color:var(--ink-muted)">Vacío</span>') + '</div>'; }).join('');
+  }
+  function drawChart(d) {
+    var L = 70, R = 570, T = 20, B = 250, mx = 14;
+    function X(i) { return L + (R - L) * i / 10; }
+    function Y(v) { return B - (B - T) * v / mx; }
+    var o = '';
+    [0, 5, 10].forEach(function (v) { o += '<line x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#d9d3dc" stroke-width="1"/><text x="' + (L - 10) + '" y="' + (Y(v) + 6) + '" text-anchor="end" font-size="17" fill="#555">' + v + '</text>'; });
+    o += '<text x="' + (L - 10) + '" y="' + (Y(13) + 6) + '" text-anchor="end" font-size="17" fill="#555">13</text>';
+    for (var i = 0; i <= 10; i += 2) o += '<text x="' + X(i) + '" y="' + (B + 24) + '" text-anchor="middle" font-size="17" fill="#555">' + i + '</text>';
+    o += '<text x="' + ((L + R) / 2) + '" y="292" text-anchor="middle" font-size="17" fill="#555">Días del sprint</text>';
+    o += '<text transform="translate(18 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle" font-size="17" fill="#555">Puntos que faltan</text>';
+    o += '<line x1="' + X(0) + '" y1="' + Y(13) + '" x2="' + X(10) + '" y2="' + Y(0) + '" stroke="#8a8a8a" stroke-width="3" stroke-dasharray="8 6"/>';
+    var pts = []; for (var k = 0; k <= d; k++) pts.push(X(k) + ',' + Y(remaining(k)));
+    if (pts.length > 1) o += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#4a0e4e" stroke-width="4"/>';
+    o += '<circle cx="' + X(d) + '" cy="' + Y(remaining(d)) + '" r="7" fill="#4a0e4e"/>';
+    o += '<text x="' + (R - 4) + '" y="' + (T + 14) + '" text-anchor="end" font-size="17" fill="#4a0e4e" font-weight="700">Faltan: ' + remaining(d) + ' pts</text>';
+    svg.innerHTML = o;
+  }
+  function day(d) {
+    dayL.textContent = 'Día ' + d + ' de 10'; drawBoard(d); drawChart(d); dayBox.innerHTML = MSG[d];
+  }
+  dayR.addEventListener('input', function () { day(parseInt(dayR.value, 10)); });
+  day(0);
+
+  /* ---------- Reto de clasificación ---------- */
+  var OP = ['Visión y equipo', 'Cliente y backlog', 'Sprint Planning', 'Sprint y Daily', 'Review y Retro'];
+  var IT = [
+    { t: 'Escribir: «Para los estudiantes que pierden el receso en la fila, PideCafé es una aplicación web que…»', a: 0, w: 'Es la visión del proyecto.' },
+    { t: 'Entrevistar a la encargada y escribir tres épicas.', a: 1, w: 'Escuchar al cliente y obtener épicas es la base del backlog.' },
+    { t: 'El equipo decide comprometerse con 13 puntos y escribe el objetivo del sprint.', a: 2, w: 'Elegir qué se compromete y fijar el objetivo es la planeación del sprint.' },
+    { t: 'Mara dice: «Terminé el login, hoy empiezo el pedido y me estorba la contraseña».', a: 3, w: 'Son las tres preguntas de la Daily.' },
+    { t: 'Se le muestra la app a la encargada y rechaza una historia.', a: 4, w: 'Aceptar o rechazar con el cliente es la Sprint Review.' },
+    { t: 'Se define quién es Product Owner y quién Scrum Master.', a: 0, w: 'Los roles se definen al inicio, junto con la visión.' },
+    { t: 'El equipo acuerda probar los criterios antes de pasar una historia a revisión.', a: 4, w: 'Es un acuerdo de mejora, propio de la Retrospectiva.' },
+    { t: 'Se ordenan las historias por valor y se estiman con Planning Poker.', a: 1, w: 'Ordenar y estimar es construir el Product Backlog.' }
+  ];
+  var sbx = document.getElementById('sortS');
+  IT.forEach(function (it) {
+    var d = document.createElement('div'); d.className = 'sortq';
+    var p = document.createElement('p'); p.textContent = it.t; d.appendChild(p);
+    var r = document.createElement('div'); r.className = 'row'; var fb = document.createElement('div'); fb.className = 'fb';
+    OP.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+      b.addEventListener('click', function () {
+        if (i === it.a) { d.className = 'sortq ok'; fb.className = 'fb ok'; fb.textContent = 'Correcto. ' + it.w; Array.prototype.forEach.call(r.children, function (x) { x.disabled = true; }); }
+        else { d.className = 'sortq no'; fb.className = 'fb no'; fb.textContent = 'Todavía no. Piensa en qué momento del proyecto ocurre.'; }
+      });
+      r.appendChild(b);
+    });
+    d.appendChild(r); d.appendChild(fb); sbx.appendChild(d);
+  });
+
+  /* ---------- Plantilla del documento ---------- */
+  var GF = [
+    { k: 'nom', l: 'Nombre del proyecto · clave de Jira · cliente', one: 1, ph: 'Ej.: PideCafé · PCF · Encargada de la cafetería',
+      ex: 'PideCafé · PCF · Encargada de la cafetería' },
+    { k: 'vis', l: '1. Visión', ph: 'Para [quién], que necesita [problema], el [nombre] es un [producto] que [beneficio]. A diferencia de [alternativa], nuestro producto [diferenciador].',
+      ex: 'Para los estudiantes del plantel, que pierden parte del receso formados en la cafetería, PideCafé es una aplicación web que permite pedir con anticipación y recoger sin fila. A diferencia de pedir en el mostrador, nuestro producto ahorra tiempo y avisa cuando el pedido está listo.' },
+    { k: 'eq', l: '2. Equipo, roles y comunicación', ph: 'Product Owner: …\nScrum Master: …\nEquipo de desarrollo: …\nCliente (Stakeholder): …\nDaily: hora y medio',
+      ex: 'Product Owner: Ana\nScrum Master: Luis\nEquipo de desarrollo: Mara, Sofía y Diego\nCliente (Stakeholder): Sra. Rosa, encargada de la cafetería\nDaily: lunes a viernes, 10:00 h, 15 minutos; si no hay reunión, se escribe en el canal #daily.' },
+    { k: 'cli', l: '3. Lo que dijo el cliente (entrevista y observación)', ph: 'Un hallazgo por línea, con hechos concretos.',
+      ex: '- En el receso, los estudiantes hacen fila hasta 15 minutos.\n- A veces se acaba un platillo y el menú impreso sigue igual.\n- Los estudiantes no saben cuándo está listo su pedido.' },
+    { k: 'epi', l: '3. Épicas', ph: 'E1 — …\nE2 — …',
+      ex: 'E1 — Pedir sin fila\nE2 — Menú del día actualizado\nE3 — Aviso de pedido listo' },
+    { k: 'his', l: '4. Product Backlog: historias en orden de prioridad', ph: 'HU-01 — Como [usuario], quiero [acción], para [beneficio] — Épica — Puntos',
+      ex: 'HU-01 — Como estudiante, quiero ver el menú del día, para decidir qué pedir — E2 — 2\nHU-02 — Como estudiante, quiero iniciar sesión, para que mi pedido quede a mi nombre — E1 — 3\nHU-03 — Como estudiante, quiero armar un pedido con varios productos, para pedir todo junto — E1 — 5\nHU-04 — Como encargada, quiero ver los pedidos recibidos, para prepararlos en orden — E1 — 3\nHU-05 — Como encargada, quiero marcar un pedido como listo, para avisar al estudiante — E3 — 2\nHU-06 — Como estudiante, quiero recibir un aviso cuando mi pedido esté listo, para recogerlo sin esperar — E3 — 5\nHU-07 — Como encargada, quiero editar el menú del día, para quitar lo agotado — E2 — 5' },
+    { k: 'cri', l: '4. Criterios de aceptación de las tres primeras historias', ph: 'HU-01: condición 1 / condición 2 …',
+      ex: 'HU-01: Se ve el nombre y el precio de cada platillo. / Solo aparecen los platillos disponibles hoy.\nHU-02: Puedo entrar con mi correo y contraseña. / Si me equivoco, veo un mensaje claro. / Mi sesión se cierra al salir.\nHU-03: Puedo agregar uno o más productos. / Veo el total antes de confirmar. / No puedo confirmar un pedido vacío.' },
+    { k: 'dod', l: '5. Done Criteria del equipo', ph: 'Una condición por línea.',
+      ex: '- Otro integrante revisó el código.\n- Funciona sin errores en el ambiente de pruebas.\n- Se probaron los criterios de aceptación.\n- Si se usó código generado con IA, alguien lo leyó, lo entiende y lo probó.\n- El Product Owner puede demostrarla en la Sprint Review.' },
+    { k: 'spr', l: '6. Sprint 1: duración, objetivo e historias comprometidas', ph: 'Duración: …\nObjetivo: …\nComprometidas (puntos): …',
+      ex: 'Duración: 2 semanas (10 días hábiles).\nObjetivo: que un estudiante pueda iniciar sesión, ver el menú y armar un pedido, y que la encargada vea los pedidos.\nComprometidas (13 puntos): HU-01 (2), HU-02 (3), HU-03 (5), HU-04 (3).' },
+    { k: 'dai', l: '7. Ejemplo de Daily', ph: 'Qué terminé / qué haré hoy / qué me estorba.',
+      ex: 'Mara (día 5): Terminé el formulario de inicio de sesión (HU-02). Hoy empiezo la pantalla del pedido. Me estorba que no sabemos cuántos caracteres mínimo lleva la contraseña; se lo pregunto a Ana.' },
+    { k: 'rev', l: '8. Sprint Review: qué se mostró, qué se aceptó y velocidad', ph: 'Aceptadas: … / No aceptadas y por qué: … / Velocidad: …',
+      ex: 'Se mostraron las cuatro historias a la Sra. Rosa. Aceptadas: HU-01, HU-02 y HU-04 (8 puntos). No aceptada: HU-03, porque permitía confirmar un pedido vacío; regresa al Product Backlog. Velocidad del Sprint 1: 8 puntos.' },
+    { k: 'ret', l: '9. Retrospectiva: qué salió bien, qué mejorar y acuerdo', ph: 'Salió bien: … / A mejorar: … / Acuerdo: …',
+      ex: 'Salió bien: la Daily puntual y el tablero actualizado.\nA mejorar: se pasó HU-03 a revisión sin probar todos los criterios.\nAcuerdo: antes de pasar una historia a «En revisión», otro integrante prueba cada criterio con una lista.\nSprint 2: comprometer cerca de 8 puntos y retomar HU-03.' }
+  ];
+  var gen = document.getElementById('gen');
+  GF.forEach(function (f) {
+    var lb = document.createElement('label'); lb.setAttribute('for', 'f_' + f.k); lb.textContent = f.l; gen.appendChild(lb);
+    var el = document.createElement(f.one ? 'input' : 'textarea'); if (f.one) el.type = 'text';
+    el.id = 'f_' + f.k; el.placeholder = f.ph; gen.appendChild(el);
+  });
+  function val(k) { return document.getElementById('f_' + k).value.trim(); }
+  var out = document.getElementById('fichaOut'), acts = document.getElementById('outActs'), gm = document.getElementById('gMsg');
+  document.getElementById('gEx').addEventListener('click', function () { GF.forEach(function (f) { document.getElementById('f_' + f.k).value = f.ex; }); gm.textContent = 'Ejemplo de PideCafé cargado. Cuando termines de verlo, pulsa Limpiar y escribe lo de tu proyecto.'; });
+  document.getElementById('gClr').addEventListener('click', function () { GF.forEach(function (f) { document.getElementById('f_' + f.k).value = ''; }); out.style.display = 'none'; acts.style.display = 'none'; gm.textContent = 'Formulario limpio.'; });
+  document.getElementById('gGen').addEventListener('click', function () {
+    var L = ['DOCUMENTO DEL PROYECTO — METODOLOGÍA SCRUM', '', 'Proyecto · clave · cliente: ' + (val('nom') || '(por redactar)'), 'Asignatura: Ingeniería de Software I', ''];
+    GF.slice(1).forEach(function (f) {
+      L.push(f.l.toUpperCase());
+      (val(f.k) || '(por redactar)').split('\n').forEach(function (x) { if (x.trim()) L.push('  ' + x.trim()); });
+      L.push('');
+    });
+    out.textContent = L.join('\n'); out.style.display = 'block'; acts.style.display = 'block';
+    gm.textContent = 'Documento generado. Puedes copiarlo o imprimirlo.';
+  });
+  document.getElementById('gCopy').addEventListener('click', function () {
+    var txt = out.textContent;
+    function fallback() { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); gm.textContent = 'Texto copiado.'; } catch (e) { gm.textContent = 'No se pudo copiar; selecciona el texto y cópialo.'; } document.body.removeChild(ta); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { gm.textContent = 'Texto copiado.'; }, fallback); } else { fallback(); }
+  });
+  document.getElementById('gPrint').addEventListener('click', function () { window.print(); });
+
+  /* ---------- Lista de revisión ---------- */
+  var CK = [
+    'La visión cabe en una o dos frases e indica para quién es y qué problema resuelve.',
+    'Está escrito quién es el Product Owner, el Scrum Master y quiénes forman el equipo.',
+    'Las épicas salen de lo que dijo el cliente, no solo de ideas del equipo.',
+    'Cada historia usa «Como…, quiero…, para…» y tiene un identificador (HU-01, HU-02…).',
+    'Las historias están ordenadas por valor y tienen puntos.',
+    'Las tres primeras historias tienen criterios de aceptación que se pueden comprobar con sí o no.',
+    'Los Done Criteria incluyen revisión por otra persona y pruebas.',
+    'El Sprint 1 tiene objetivo y solo historias que caben en la capacidad del equipo.',
+    'Se distingue «terminada» de «aceptada» y se registra la velocidad.',
+    'La retrospectiva termina en al menos un acuerdo concreto que se pueda comprobar.'
+  ];
+  var cl = document.getElementById('chkList'), cm = document.getElementById('chkMsg');
+  function upd() {
+    var n = cl.querySelectorAll('input:checked').length;
+    cm.textContent = n === CK.length ? 'Listo: tu documento cumple los diez puntos.' : n + ' de ' + CK.length + ' puntos cumplidos.';
+  }
+  CK.forEach(function (c, i) {
+    var li = document.createElement('li'); li.style.cssText = 'margin:.35rem 0';
+    var lb = document.createElement('label'); lb.style.cssText = 'display:flex;gap:.6rem;align-items:flex-start;line-height:1.5;font-size:.95rem;cursor:pointer';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.cssText = 'margin-top:.3rem;width:1.1rem;height:1.1rem;accent-color:#2e7d4f;flex:none'; cb.addEventListener('change', upd);
+    lb.appendChild(cb); lb.appendChild(document.createTextNode(c)); li.appendChild(lb); cl.appendChild(li);
+  });
+  upd();
+
+  /* ---------- Preguntas de aplicación ---------- */
+  var QS = [
+    { q: 'En PideCafé el equipo creyó terminar 4 historias (13 puntos), pero la encargada solo aceptó las que cumplían sus criterios: 3 historias que suman 8 puntos. ¿Cuál es la velocidad del sprint?',
+      o: ['5 puntos.', '8 puntos.', '10 puntos.', '13 puntos.'], c: 1, fixed: true,
+      e: 'La velocidad cuenta solo el trabajo terminado y aceptado: 8 puntos. Los 5 puntos de la historia rechazada no suman y esa historia regresa al Product Backlog.' },
+    { q: 'Al final del sprint, el Scrum Core Team revisa cómo trabajó y acuerda mejoras concretas para el siguiente sprint. ¿Cómo se llama esta reunión?',
+      o: ['Retrospect Sprint Meeting (Retrospectiva).', 'Daily Standup Meeting.', 'Project Vision Meeting.', 'Demonstrate and Validate Sprint (Sprint Review).'], c: 0,
+      e: 'La Retrospectiva (Retrospect Sprint) busca mejorar el proceso del equipo y termina en mejoras acordadas. La Sprint Review, en cambio, es donde se muestra lo terminado al cliente para aceptarlo o rechazarlo.' }
+  ];
+  var cb2 = document.getElementById('certBox');
+  QS.forEach(function (it, qi) {
+    var wrap = document.createElement('div'); wrap.className = 'cert';
+    var n = document.createElement('div'); n.className = 'cn'; n.textContent = 'Pregunta de aplicación ' + (qi + 1) + ' de ' + QS.length; wrap.appendChild(n);
+    var tt = document.createElement('div'); tt.className = 'ct'; tt.textContent = it.q; wrap.appendChild(tt);
+    var base = it.o.map(function (x, i) { return { t: x, ok: i === it.c }; });
+    var opts = it.fixed ? base : shuffle(base), btns = [];
+    opts.forEach(function (op) {
+      var b = document.createElement('button'); b.className = 'opt'; b.textContent = op.t; btns.push(b);
+      b.addEventListener('click', function () {
+        if (wrap.classList.contains('done')) return; wrap.classList.add('done');
+        btns.forEach(function (x, i) { x.disabled = true; if (opts[i].ok) x.classList.add('good'); });
+        if (!op.ok) b.classList.add('bad');
+      });
+      wrap.appendChild(b);
+    });
+    var e = document.createElement('div'); e.className = 'exp'; var s = document.createElement('strong'); s.textContent = 'Explicación: '; e.appendChild(s); e.appendChild(document.createTextNode(it.e)); wrap.appendChild(e);
+    cb2.appendChild(wrap);
+  });
+})();
+</script>
+</body>
+</html>
