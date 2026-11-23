@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modelo de datos de Mis Tareas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="base.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: columna de 1120px; secciones apiladas; los dos diagramas a todo el ancho con scroll horizontal propio en celular */
+:root{
+  --bg:#f6f4f7; --surface:#ffffff; --sunk:#efebf1; --ink:#1c1620; --muted:#62586a; --line:#e2dbe6;
+  --accent:#490b58; --accent-ink:#ffffff; --accent-soft:#f1e7f4;
+  --bd:#0d7467; --bd-soft:#dcf2ee; --later:#8a7f90; --later-soft:#f1eef3;
+  --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fde2e2;
+  --code-bg:#fbfafc; --code-ink:#2a2230;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-code:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141017; --surface:#1c1720; --sunk:#241e29; --ink:#eee8f1; --muted:#a79dae; --line:#332a39;
+    --accent:#d3a6e2; --accent-ink:#1c0f22; --accent-soft:#2e2136;
+    --bd:#5ad3c1; --bd-soft:#12322e; --later:#9a90a0; --later-soft:#221d26;
+    --ok:#4ade80; --ok-soft:#14301f; --bad:#f87171; --bad-soft:#3a1717;
+    --code-bg:#120e15; --code-ink:#e6dfe9;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141017; --surface:#1c1720; --sunk:#241e29; --ink:#eee8f1; --muted:#a79dae; --line:#332a39;
+  --accent:#d3a6e2; --accent-ink:#1c0f22; --accent-soft:#2e2136;
+  --bd:#5ad3c1; --bd-soft:#12322e; --later:#9a90a0; --later-soft:#221d26;
+  --ok:#4ade80; --ok-soft:#14301f; --bad:#f87171; --bad-soft:#3a1717;
+  --code-bg:#120e15; --code-ink:#e6dfe9;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.k-wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0;color:var(--ink)}
+h2{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+code{font-family:var(--f-code);font-size:.88em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+.k-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.k-logo{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.k-eyebrow{font-family:var(--f-display);font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.k-hero{display:grid;gap:18px;padding-block:22px 8px}
+.k-hero h1{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:700;letter-spacing:-.01em}
+.k-lead{max-width:70ch;color:var(--muted);font-size:1.06rem}
+.k-agenda{display:grid;grid-template-columns:1.25fr 1.6fr .9fr;gap:8px}
+.k-agenda div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.k-agenda b{display:block;font-family:var(--f-display);font-size:1.05rem}
+.k-agenda span{font-size:.86rem;color:var(--muted)}
+.k-agenda div:nth-child(2){border-color:var(--accent);background:var(--accent-soft)}
+.k-nav{display:flex;flex-wrap:wrap;gap:8px}
+.k-nav a{font-size:.9rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:5px 12px;border-radius:999px}
+.k-nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+.k-sec{margin-top:52px;display:grid;gap:16px;scroll-margin-top:16px}
+.k-intro{max-width:72ch;color:var(--muted)}
+.k-step{font-family:var(--f-code);font-size:.8rem;color:var(--accent);font-weight:600}
+.k-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+
+/* Comparación de modelos */
+.k-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k-two > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.k-two .lbl{font-family:var(--f-display);font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.k-two ul{margin:0;padding-left:18px;color:var(--muted);font-size:.95rem}
+
+/* Diagramas */
+.k-diagram{overflow-x:auto;padding:12px}
+.k-diagram svg{display:block;width:100%;height:auto;min-width:900px}
+.er-line{stroke:var(--muted);stroke-width:1.4;fill:none}
+.er-line.rel{stroke:var(--ink);stroke-width:1.8}
+.er-ent rect{fill:var(--surface);stroke:var(--accent);stroke-width:2.2}
+.er-ent text{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--ink)}
+.er-rel polygon{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.er-rel text{font-family:var(--f-body);font-style:italic;font-size:12.5px;fill:var(--ink)}
+.er-att ellipse{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.er-att text{font-family:var(--f-code);font-size:11.5px;fill:var(--ink)}
+.er-att.pk text{text-decoration:underline;font-weight:600}
+.s-hu03 rect,.er-ent.s-hu03 rect{stroke:var(--bd)}
+.er-rel.s-hu03 polygon{stroke:var(--bd);fill:var(--bd-soft)}
+.s-despues rect,.er-ent.s-despues rect{stroke:var(--later);stroke-dasharray:6 4}
+.er-rel.s-despues polygon{stroke:var(--later);fill:var(--later-soft);stroke-dasharray:6 4}
+.er-att.s-despues ellipse{stroke-dasharray:4 3}
+.er-att.s-despues text{fill:var(--later)}
+.er-card{font-family:var(--f-display);font-weight:700;font-size:14px;fill:var(--accent)}
+
+.rl-box{fill:var(--surface);stroke:var(--line);stroke-width:1.4}
+.rl-head{fill:var(--accent)}
+.rl-name{font-family:var(--f-code);font-weight:600;font-size:13.5px;fill:var(--accent-ink)}
+.rl-tag{font-family:var(--f-body);font-size:11px;fill:var(--accent-ink);opacity:.85}
+.rl-col{font-family:var(--f-code);font-size:12px;fill:var(--ink)}
+.rl-type{font-family:var(--f-code);font-size:11px;fill:var(--muted)}
+.rl-key{font-family:var(--f-code);font-size:10px;font-weight:600}
+.rl-key.pk{fill:var(--accent)}.rl-key.fk{fill:var(--bd)}.rl-key.uq{fill:var(--muted)}
+.rl-sep{stroke:var(--line);stroke-width:1}
+.rl-pkrow{fill:var(--accent-soft)}
+.rl-later{font-style:italic;fill:var(--later)}
+g.s-hu03 .rl-head{fill:var(--bd)}
+g.s-hu03 .rl-box{stroke:var(--bd)}
+g.s-despues .rl-head{fill:var(--later)}
+g.s-despues .rl-box{stroke:var(--later);stroke-dasharray:6 4}
+.rl-edge{fill:none;stroke:var(--bd);stroke-width:1.7}
+.rl-edge-head{fill:var(--bd)}
+.rl-card{font-family:var(--f-display);font-weight:700;font-size:12.5px;fill:var(--bd)}
+.rl-legend{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+
+.k-legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.88rem;color:var(--muted);align-items:center}
+.k-sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid}
+.k-sw.hecho{border-color:var(--accent);background:var(--surface)}
+.k-sw.hu03{border-color:var(--bd);background:var(--surface)}
+.k-sw.despues{border-color:var(--later);border-style:dashed;background:var(--surface)}
+
+/* Tablas de texto */
+.k-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.k-t{border-collapse:collapse;width:100%;min-width:680px;font-size:.93rem}
+table.k-t th{text-align:left;font-family:var(--f-display);font-weight:600;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);background:var(--sunk)}
+table.k-t td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.k-t tr:last-child td{border-bottom:0}
+table.k-t td:first-child{font-weight:600;white-space:nowrap}
+.k-card-tag{font-family:var(--f-display);font-weight:700;color:var(--accent);white-space:nowrap}
+
+/* Reglas */
+.k-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k-rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.k-rule .n{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:.85rem;letter-spacing:.05em;text-transform:uppercase}
+.k-rule p{font-size:.95rem}
+.k-rule .ex{font-size:.88rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.k-decs{display:grid;gap:10px}
+.k-dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k-dec b{font-family:var(--f-display)}
+.k-dec p{font-size:.95rem;color:var(--muted)}
+
+/* Reto */
+.k-quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.k-q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.k-opts{display:flex;flex-wrap:wrap;gap:6px}
+.k-opts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 14px;font-family:var(--f-display);font-weight:600}
+.k-opts button:hover:not(:disabled){border-color:var(--accent)}
+.k-opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.k-opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.k-opts button:disabled{cursor:default}
+.k-fb{font-size:.9rem;color:var(--muted)}
+.k-fb b{color:var(--ink)}
+.k-score{font-family:var(--f-display);font-weight:600}
+
+/* Guía */
+.k-check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.k-check label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.k-check input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.k-check b{font-family:var(--f-display)}
+.k-check span{color:var(--muted);font-size:.93rem;grid-column:2}
+.k-check label:has(input:checked){border-color:var(--ok);background:var(--ok-soft)}
+.k-errs{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted)}
+.k-errs b{color:var(--ink)}
+.k-dbml{display:grid;gap:8px}
+.k-dbml pre{margin:0;font-family:var(--f-code);font-size:.8rem;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:300px;overflow:auto}
+.k-btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:7px 16px;border-radius:10px;font-weight:500;justify-self:start}
+.k-dbml .msg{font-size:.88rem;color:var(--ok)}
+
+/* Preguntas */
+.k-qs{display:grid;gap:10px;counter-reset:q}
+.k-qs details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k-qs summary{cursor:pointer;font-weight:600;display:flex;gap:12px;list-style:none}
+.k-qs summary::-webkit-details-marker{display:none}
+.k-qs summary::before{counter-increment:q;content:counter(q);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:.9rem}
+.k-qs .q{flex:1;min-width:0}
+.k-qs .hint{font-size:.82rem;color:var(--accent);font-weight:500;white-space:nowrap;align-self:center}
+.k-qs details[open] .hint{visibility:hidden}
+.k-qs .ans{margin-top:10px;padding:10px 14px 0 40px;color:var(--muted);border-top:1px dashed var(--line)}
+.k-qs .ans b{color:var(--ink)}
+
+/* Cierre */
+.k-close{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k-close > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.k-close > div:first-child{background:var(--accent-soft);border-color:var(--accent)}
+.k-close h3{font-size:1rem}
+.k-close ul{margin:0;padding-left:18px;font-size:.94rem;color:var(--muted);display:grid;gap:4px}
+.k-close ul b{color:var(--ink)}
+
+.k-foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:.9rem}
+
+@media (max-width:860px){
+  .k-agenda,.k-two,.k-rules,.k-close{grid-template-columns:minmax(0,1fr)}
+  .k-dec{grid-template-columns:minmax(0,1fr)}
+  .k-qs .hint{display:none}
+}
+</style>
+</head>
+<body>
+
+
+<div class="k-wrap">
+
+<header class="k-head">
+  <img class="k-logo" src="imagen1.png" alt="" onerror="this.remove()">
+  <div class="k-eyebrow">Daily Scrum · lunes 23 de noviembre de 2026 · Modelo de datos</div>
+</header>
+
+<section class="k-hero">
+  <h1>Modelo de datos de Mis Tareas</h1>
+  <p class="k-lead">Con HU-03 la base de datos empieza a crecer: ya no solo guardamos alumnos, ahora guardamos sus tareas. Antes de crear más tablas, las diseñamos en dos pasos: el <b>diagrama entidad-relación</b> dice qué cosas existen y cómo se relacionan; el <b>modelo relacional</b> lo convierte en tablas listas para SQL Server.</p>
+  <div class="k-agenda" aria-label="Agenda de 15 minutos">
+    <div><b>3 min</b><span>Ronda: ¿qué hice?, ¿qué haré hoy?, ¿qué me bloquea? Avance de las subtareas de HU-03 en Jira.</span></div>
+    <div><b>9 min · Modelo de datos</b><span>Entidad-relación → relacional → las 4 reglas de conversión → reto de cardinalidad.</span></div>
+    <div><b>3 min</b><span>Preguntas y tarea para el proyecto integrador.</span></div>
+  </div>
+  <nav class="k-nav" aria-label="Secciones">
+    <a href="#modelos">1 · Dos modelos</a><a href="#er">2 · Entidad-relación</a><a href="#rel">3 · Relacional</a><a href="#reglas">4 · De uno a otro</a><a href="#reto">5 · Reto</a><a href="#guia">6 · Tu proyecto</a><a href="#preguntas">7 · Preguntas</a><a href="#cierre">8 · Cierre</a>
+  </nav>
+</section>
+
+<!-- 1 -->
+<section class="k-sec" id="modelos">
+  <div class="k-step">1 · Dos modelos, dos preguntas</div>
+  <h2>Primero qué existe, después cómo se guarda</h2>
+  <div class="k-two">
+    <div>
+      <span class="lbl">Modelo entidad-relación (conceptual)</span>
+      <h3>¿Qué cosas importan y cómo se relacionan?</h3>
+      <ul>
+        <li>Se dibuja con <b>entidades</b> (rectángulos), <b>relaciones</b> (rombos) y <b>atributos</b> (óvalos).</li>
+        <li>No hay tipos de dato ni llaves foráneas: se puede discutir con el cliente.</li>
+        <li>Sale de las historias de usuario: los sustantivos son entidades y los verbos, relaciones.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="lbl">Modelo relacional (lógico)</span>
+      <h3>¿En qué tablas y columnas se guarda?</h3>
+      <ul>
+        <li>Se dibuja con <b>tablas</b>, <b>columnas</b>, <b>llaves primarias (PK)</b> y <b>foráneas (FK)</b>.</li>
+        <li>Ya tiene tipos de dato: es casi el <code>CREATE TABLE</code>.</li>
+        <li>Se obtiene del entidad-relación aplicando 4 reglas (sección 4).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="k-sec" id="er">
+  <div class="k-step">2 · Diagrama entidad-relación</div>
+  <h2>Cuatro entidades y cinco relaciones</h2>
+  <p class="k-intro">Notación de Chen. El atributo subrayado es el identificador. Los números junto a cada línea son la cardinalidad: cuántos de un lado se relacionan con el otro.</p>
+  <div class="k-panel k-diagram"><svg id="erSvg" viewBox="0 0 1120 670" role="img" aria-label="Diagrama entidad-relación de Mis Tareas: USUARIO registra MATERIA (1:N), crea TAREA (1:N), participa en TAREA (N:M, con atributos entregada y fecha_entregada), abre SESION (1:N); MATERIA clasifica TAREA (1:N)."></svg></div>
+  <div class="k-legend">
+    <span><i class="k-sw hecho"></i>Ya está en la base (HU-01 y HU-02)</span>
+    <span><i class="k-sw hu03"></i>Entra con HU-03 (este sprint)</span>
+    <span><i class="k-sw despues"></i>Próximos sprints (HU-05, HU-09 a HU-12)</span>
+  </div>
+  <div class="k-tablewrap">
+    <table class="k-t">
+      <thead><tr><th>Relación</th><th>Cardinalidad</th><th>Se lee así (en los dos sentidos)</th><th>Historia</th></tr></thead>
+      <tbody>
+        <tr><td>USUARIO abre SESION</td><td class="k-card-tag">1 : N</td><td>Un alumno puede tener sesiones abiertas en varios equipos; cada sesión es de un solo alumno.</td><td>HU-02</td></tr>
+        <tr><td>USUARIO registra MATERIA</td><td class="k-card-tag">1 : N</td><td>Un alumno da de alta varias materias; cada materia de la lista pertenece a un alumno.</td><td>HU-03</td></tr>
+        <tr><td>MATERIA clasifica TAREA</td><td class="k-card-tag">1 : N</td><td>En una materia hay muchas tareas; cada tarea es de una materia como máximo (puede no tener).</td><td>HU-03</td></tr>
+        <tr><td>USUARIO crea TAREA</td><td class="k-card-tag">1 : N</td><td>Un alumno crea muchas tareas; cada tarea tiene un solo creador.</td><td>HU-03</td></tr>
+        <tr><td>USUARIO participa en TAREA</td><td class="k-card-tag">N : M</td><td>Un alumno participa en muchas tareas y una tarea en equipo tiene muchos alumnos. Cada participación guarda si ese alumno ya entregó.</td><td>HU-05, HU-10 a HU-12</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="k-sec" id="rel">
+  <div class="k-step">3 · Modelo relacional</div>
+  <h2>Cinco tablas, seis llaves foráneas</h2>
+  <p class="k-intro">Cada flecha va de una llave foránea (lado N) a la llave primaria que referencia (lado 1). <code>usuarios</code> y <code>sesiones</code> ya existen tal cual en el proyecto; las demás son la propuesta para los siguientes sprints.</p>
+  <div class="k-panel k-diagram"><svg id="rlSvg" viewBox="0 0 1110 560" role="img" aria-label="Modelo relacional: sesiones.usuario_id, materias.usuario_id, tareas.creada_por e integrantes_tarea.usuario_id referencian usuarios.id; tareas.materia_id referencia materias.id; integrantes_tarea.tarea_id referencia tareas.id."></svg></div>
+  <div class="k-legend">
+    <span><b style="color:var(--accent)">PK</b> llave primaria: identifica cada fila</span>
+    <span><b style="color:var(--bd)">FK</b> llave foránea: apunta a la PK de otra tabla</span>
+    <span><b>UQ</b> valor único: no se repite</span>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="k-sec" id="reglas">
+  <div class="k-step">4 · Del entidad-relación al relacional</div>
+  <h2>Cuatro reglas bastan para este proyecto</h2>
+  <div class="k-rules">
+    <div class="k-rule"><span class="n">Regla 1 · Entidad → tabla</span><p>Cada entidad se vuelve una tabla, sus atributos se vuelven columnas y el identificador subrayado se vuelve la <b>PK</b>.</p><p class="ex">USUARIO → <code>usuarios</code>, con <code>id</code> como PK.</p></div>
+    <div class="k-rule"><span class="n">Regla 2 · Relación 1 : N → FK en el lado N</span><p>No se crea tabla para la relación. El lado N recibe una columna que apunta a la PK del lado 1.</p><p class="ex">USUARIO abre SESION (1:N) → <code>sesiones.usuario_id</code>. Así se hizo en HU-02.</p></div>
+    <div class="k-rule"><span class="n">Regla 3 · Relación N : M → tabla intermedia</span><p>Se crea una tabla nueva con las dos FK. Juntas forman la PK, así un alumno no aparece dos veces en la misma tarea.</p><p class="ex">USUARIO participa en TAREA → <code>integrantes_tarea (tarea_id, usuario_id)</code>.</p></div>
+    <div class="k-rule"><span class="n">Regla 4 · Atributos de la relación → tabla intermedia</span><p>Si un dato depende de las dos entidades a la vez, no cabe en ninguna de ellas: va en la tabla de la relación.</p><p class="ex">«¿Ya entregó?» depende de la tarea <b>y</b> del alumno → <code>integrantes_tarea.entregada</code>.</p></div>
+  </div>
+  <h3>Tres decisiones de diseño que conviene discutir</h3>
+  <div class="k-decs">
+    <div class="k-dec"><b>Materia: ¿atributo de TAREA o entidad?</b><p>Como texto libre, «Cálculo», «calculo» y «Cálculo Diferencial» serían tres materias distintas. Como entidad, el alumno la elige de una lista, se puede filtrar y agrupar, y renombrarla se hace en un solo lugar.</p></div>
+    <div class="k-dec"><b>Dos relaciones entre USUARIO y TAREA</b><p>No es un error: <i>crea</i> dice quién la capturó (uno solo) y <i>participa en</i> dice quiénes trabajan en ella (varios). Una tarea individual tiene una sola fila en <code>integrantes_tarea</code>: la de su creador.</p></div>
+    <div class="k-dec"><b>Los avisos no son tabla</b><p>El día del aviso se calcula: <code>fecha_entrega − dias_aviso</code>. Guardar lo que se puede calcular crea datos que se contradicen cuando alguien cambia la fecha.</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="k-sec" id="reto">
+  <div class="k-step">5 · Reto rápido</div>
+  <h2>¿Qué cardinalidad es?</h2>
+  <p class="k-intro">Lean cada frase en voz alta en los dos sentidos antes de elegir.</p>
+  <div class="k-quiz" id="quiz"></div>
+  <div class="k-score" id="score"></div>
+</section>
+
+<!-- 6 -->
+<section class="k-sec" id="guia">
+  <div class="k-step">6 · Para su proyecto integrador</div>
+  <h2>Su propio entidad-relación y relacional en 6 pasos</h2>
+  <p class="k-intro">Marquen cada paso conforme lo terminen. Se guarda solo en este navegador.</p>
+  <ul class="k-check" id="check">
+    <li><label><input type="checkbox" id="c1"><b>Lista los sustantivos de tus historias de usuario</b><span>Los que guardan datos propios son entidades (Alumno, Pedido, Producto). Descarta los que solo son un dato de otro (el color de un producto es atributo).</span></label></li>
+    <li><label><input type="checkbox" id="c2"><b>Lista los verbos que unen dos sustantivos</b><span>Son las relaciones: «el cliente <i>hace</i> pedidos», «el pedido <i>incluye</i> productos».</span></label></li>
+    <li><label><input type="checkbox" id="c3"><b>Escribe los atributos y subraya el identificador</b><span>Solo lo que alguna historia necesita. Un identificador por entidad.</span></label></li>
+    <li><label><input type="checkbox" id="c4"><b>Pon la cardinalidad leyendo en los dos sentidos</b><span>«Un cliente hace muchos pedidos; un pedido es de un cliente» → 1 : N.</span></label></li>
+    <li><label><input type="checkbox" id="c5"><b>Convierte con las 4 reglas</b><span>Entidad → tabla; 1:N → FK en el lado N; N:M → tabla intermedia; atributos de la relación → tabla intermedia. Agrega tipos de dato.</span></label></li>
+    <li><label><input type="checkbox" id="c6"><b>Revísalo contra los errores frecuentes</b><span>Lista de abajo. Después dibújalo en dbdiagram.io y guarda el enlace en tu épica de Jira.</span></label></li>
+  </ul>
+  <div class="k-panel">
+    <h3>Errores frecuentes</h3>
+    <ol class="k-errs">
+      <li><b>Varios valores en una celda</b> («3, 7, 9» en <code>integrantes</code>): es una N:M disfrazada, usa tabla intermedia.</li>
+      <li><b>FK en el lado equivocado:</b> en una 1:N la FK siempre va en el lado N.</li>
+      <li><b>Tabla sin PK</b> o con una PK que puede repetirse, como el nombre.</li>
+      <li><b>Guardar datos calculables</b>, como la edad (se calcula con la fecha de nacimiento) o un total.</li>
+      <li><b>Llaves foráneas en el entidad-relación:</b> ahí la relación se dibuja con un rombo; la FK aparece hasta el relacional.</li>
+    </ol>
+  </div>
+  <div class="k-panel k-dbml">
+    <h3>El modelo de Mis Tareas en dbdiagram.io</h3>
+    <p class="k-intro">Copien este texto, péguenlo en dbdiagram.io y verán el relacional dibujado. Úsenlo como plantilla para el suyo.</p>
+    <pre id="dbml"></pre>
+    <button class="k-btn" type="button" id="copy">Copiar texto</button>
+    <span class="msg" id="copymsg" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="k-sec" id="preguntas">
+  <div class="k-step">7 · Preguntas para el equipo</div>
+  <h2>Antes de escribir el CREATE TABLE</h2>
+  <div class="k-qs">
+    <details><summary><span class="q">En el entidad-relación TAREA no tiene <code>usuario_id</code>, pero en el relacional sí aparece <code>creada_por</code>. ¿Por qué?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">En el entidad-relación la conexión se dibuja con el rombo <i>crea</i>. En el relacional esa relación 1:N se implementa con la <b>regla 2</b>: el lado N (tareas) recibe una FK hacia la PK del lado 1 (usuarios).</div></details>
+    <details><summary><span class="q">¿Por qué no basta con una columna <code>usuario_id</code> en <code>tareas</code> para las tareas en equipo?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Una columna guarda un solo valor por fila. Para varios alumnos habría que repetir la tarea o meter una lista en la celda; ninguna de las dos permite FK ni consultas limpias. La N:M necesita la tabla intermedia <code>integrantes_tarea</code>.</div></details>
+    <details><summary><span class="q">¿Dónde se guarda si un alumno ya entregó su parte, y por qué no en <code>tareas</code>?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">En <code>integrantes_tarea.entregada</code>. En una tarea de 3 alumnos, uno puede haber entregado y otro no: el dato depende de la tarea <b>y</b> del alumno, así que es un atributo de la relación (<b>regla 4</b>).</div></details>
+    <details><summary><span class="q">¿Por qué no hay una tabla de avisos si HU-07 trata de avisos?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Porque el día del aviso se calcula con <code>fecha_entrega − dias_aviso</code>. Si se guardara aparte y alguien cambiara la fecha de entrega, el aviso quedaría con la fecha vieja. Solo haría falta una tabla si quisiéramos registrar qué avisos ya se enviaron.</div></details>
+    <details><summary><span class="q">Materia como texto o como entidad: ¿qué ganamos y qué nos cuesta?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Ganamos datos limpios (sin «Cálculo» y «calculo» como dos materias), filtros y agrupaciones. Cuesta una tabla y un <code>JOIN</code> más, y en la pantalla el alumno tiene que elegir o crear la materia; se resuelve con una lista que permita escribir una nueva.</div></details>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="k-sec" id="cierre">
+  <div class="k-step">8 · Cierre</div>
+  <h2>Lo que se llevan hoy</h2>
+  <div class="k-close">
+    <div>
+      <h3>Lo que aprendieron</h3>
+      <ul>
+        <li>El <b>entidad-relación</b> describe qué existe; el <b>relacional</b>, cómo se guarda.</li>
+        <li>La cardinalidad se decide leyendo la relación <b>en los dos sentidos</b>.</li>
+        <li>Con <b>4 reglas</b> se pasa de uno al otro sin adivinar dónde va cada FK.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Para qué sirve</h3>
+      <ul>
+        <li>Cambiar un diagrama cuesta minutos; cambiar una tabla con datos reales cuesta una migración y riesgo de perder información.</li>
+        <li>El modelo es el idioma común entre quien programa, quien prueba y el cliente.</li>
+        <li>Evita errores que después ningún <code>if</code> arregla: duplicados, datos que se contradicen, consultas imposibles.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Dónde se usa en el trabajo</h3>
+      <ul>
+        <li>Todo sistema con datos lo tiene: control escolar, bancos, tiendas en línea, expedientes de salud.</li>
+        <li>Lo hacen y revisan desarrolladores backend, analistas y administradores de bases de datos.</li>
+        <li>Es pregunta común en entrevistas técnicas: «modela este sistema en 15 minutos».</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="k-foot">
+  <span>Mis Tareas · Modelo de datos</span>
+  <span>Mtro. José Armando Vera Rodríguez</span>
+</footer>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- Diagrama entidad-relación (Chen) ---------- */
+(function(){
+  const svg = document.getElementById("erSvg");
+  const EW = 140, EH = 48, DW = 68, DH = 32;
+  const ents = {
+    USUARIO: {p:[370,305], s:"hecho"},
+    SESION:  {p:[370,590], s:"hecho"},
+    MATERIA: {p:[840,85],  s:"hu03"},
+    TAREA:   {p:[840,305], s:"hu03"}
+  };
+  const rels = [
+    {n:"registra",     p:[600,85],  a:["USUARIO","1"], b:["MATERIA","N"], s:"hu03"},
+    {n:"crea",         p:[600,225], a:["USUARIO","1"], b:["TAREA","N"],   s:"hu03"},
+    {n:"participa en", p:[600,390], a:["USUARIO","N"], b:["TAREA","M"],   s:"despues",
+      attrs:[["entregada",[520,485]],["fecha_entregada",[690,485]]]},
+    {n:"clasifica",    p:[840,195], a:["MATERIA","1"], b:["TAREA","N"],   s:"hu03"},
+    {n:"abre",         p:[370,455], a:["USUARIO","1"], b:["SESION","N"],  s:"hecho"}
+  ];
+  const attrs = {
+    USUARIO: [["id",[222,195],1],["nombre",[150,250]],["correo",[132,305]],["password_hash",[152,360]],["fecha_alta",[205,415]],["dias_aviso",[268,140],0,"despues"]],
+    SESION:  [["id",[222,560],1],["token_hash",[210,620]],["creada",[525,605]]],
+    MATERIA: [["id",[1000,40],1],["nombre",[1020,100]]],
+    TAREA:   [["id",[1005,215],1],["titulo",[1035,265]],["descripcion",[1040,315]],["fecha_entrega",[1025,365]],["es_equipo",[990,415]],["fecha_alta",[880,445]]]
+  };
+  const gl = el("g", {}, svg), gs = el("g", {}, svg), gc = el("g", {}, svg);
+
+  function ellipse(name, p, pk, st, center){
+    el("line", {class:"er-line", x1:center[0], y1:center[1], x2:p[0], y2:p[1]}, gl);
+    const g = el("g", {class:"er-att" + (pk ? " pk" : "") + (st ? " s-" + st : "")}, gs);
+    const rx = Math.max(34, name.length * 3.6 + 14);
+    el("ellipse", {cx:p[0], cy:p[1], rx, ry:16}, g);
+    el("text", {x:p[0], y:p[1] + 4, "text-anchor":"middle"}, g, name);
+  }
+  // cardinalidad: justo afuera del rectángulo de la entidad, desplazada hacia un lado de la línea
+  function card(entP, relP, label){
+    const dx = relP[0] - entP[0], dy = relP[1] - entP[1], len = Math.hypot(dx, dy);
+    const t = Math.min((EW/2 + 14) / Math.abs(dx || 1e-9), (EH/2 + 14) / Math.abs(dy || 1e-9));
+    const x = entP[0] + dx * t, y = entP[1] + dy * t;
+    const nx = -dy / len, ny = dx / len;
+    el("text", {class:"er-card", x: x + nx * 11, y: y + ny * 11 + 5, "text-anchor":"middle"}, gc, label);
+  }
+
+  rels.forEach(r => {
+    [r.a, r.b].forEach(([e, c]) => {
+      const ep = ents[e].p;
+      el("line", {class:"er-line rel", x1:ep[0], y1:ep[1], x2:r.p[0], y2:r.p[1]}, gl);
+      card(ep, r.p, c);
+    });
+    (r.attrs || []).forEach(([n, p]) => ellipse(n, p, 0, r.s, r.p));
+  });
+  for (const e in attrs) attrs[e].forEach(([n, p, pk, st]) => ellipse(n, p, pk, st, ents[e].p));
+  rels.forEach(r => {
+    const g = el("g", {class:"er-rel s-" + r.s}, gs);
+    const [x, y] = r.p;
+    el("polygon", {points:`${x-DW},${y} ${x},${y-DH} ${x+DW},${y} ${x},${y+DH}`}, g);
+    el("text", {x, y:y + 4, "text-anchor":"middle"}, g, r.n);
+  });
+  for (const e in ents){
+    const [x, y] = ents[e].p;
+    const g = el("g", {class:"er-ent s-" + ents[e].s}, gs);
+    el("rect", {x:x - EW/2, y:y - EH/2, width:EW, height:EH, rx:4}, g);
+    el("text", {x, y:y + 5, "text-anchor":"middle"}, g, e);
+  }
+})();
+
+/* ---------- Modelo relacional ---------- */
+(function(){
+  const svg = document.getElementById("rlSvg");
+  const HH = 34, RH = 26;
+  const T = {
+    sesiones:          {x:40,  y:30,  w:230, s:"hecho",   tag:"HU-02", cols:[["id","INT","PK"],["token_hash","CHAR(64)","UQ"],["usuario_id","INT","FK"],["creada","DATETIME2",""]]},
+    usuarios:          {x:400, y:30,  w:250, s:"hecho",   tag:"HU-01", cols:[["id","INT","PK"],["nombre","NVARCHAR(100)",""],["correo","NVARCHAR(150)","UQ"],["password_hash","NVARCHAR(255)",""],["fecha_alta","DATETIME2",""],["dias_aviso","INT","","HU-09"]]},
+    materias:          {x:820, y:30,  w:240, s:"hu03",    tag:"HU-03", cols:[["id","INT","PK"],["nombre","NVARCHAR(80)",""],["usuario_id","INT","FK"]]},
+    tareas:            {x:820, y:280, w:250, s:"hu03",    tag:"HU-03", cols:[["id","INT","PK"],["titulo","NVARCHAR(150)",""],["descripcion","NVARCHAR(500)",""],["fecha_entrega","DATE",""],["es_equipo","BIT",""],["creada_por","INT","FK"],["materia_id","INT","FK"],["fecha_alta","DATETIME2",""]]},
+    integrantes_tarea: {x:400, y:300, w:250, s:"despues", tag:"HU-05 · HU-10", cols:[["tarea_id","INT","PK FK"],["usuario_id","INT","PK FK"],["entregada","BIT",""],["fecha_entregada","DATETIME2",""]]}
+  };
+  const R = (t, i) => T[t].y + HH + i * RH + RH / 2;
+  const ge = el("g", {}, svg), gt = el("g", {}, svg);
+  el("defs", {}, svg).innerHTML = '<marker id="rlh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rl-edge-head" d="M0,0 L10,5 L0,10 z"/></marker>';
+
+  for (const name in T){
+    const t = T[name], h = HH + t.cols.length * RH;
+    const g = el("g", {class:"s-" + t.s}, gt);
+    el("rect", {class:"rl-box", x:t.x, y:t.y, width:t.w, height:h, rx:8}, g);
+    el("path", {class:"rl-head", d:`M${t.x},${t.y + HH} V${t.y + 8} Q${t.x},${t.y} ${t.x + 8},${t.y} H${t.x + t.w - 8} Q${t.x + t.w},${t.y} ${t.x + t.w},${t.y + 8} V${t.y + HH} Z`}, g);
+    el("text", {class:"rl-name", x:t.x + 12, y:t.y + 22}, g, name);
+    el("text", {class:"rl-tag", x:t.x + t.w - 10, y:t.y + 22, "text-anchor":"end"}, g, t.tag);
+    t.cols.forEach(([c, ty, k, later], i) => {
+      const y = t.y + HH + i * RH;
+      if (k.includes("PK")) el("rect", {class:"rl-pkrow", x:t.x + 1, y, width:t.w - 2, height:RH}, g);
+      if (i > 0) el("line", {class:"rl-sep", x1:t.x, x2:t.x + t.w, y1:y, y2:y}, g);
+      let kx = t.x + 10;
+      k.split(" ").filter(Boolean).forEach(kk => { el("text", {class:"rl-key " + kk.toLowerCase(), x:kx, y:y + 17}, g, kk); kx += 20; });
+      el("text", {class:"rl-col" + (later ? " rl-later" : ""), x:t.x + 52, y:y + 17}, g, c + (later ? "  (" + later + ")" : ""));
+      el("text", {class:"rl-type", x:t.x + t.w - 10, y:y + 17, "text-anchor":"end"}, g, ty);
+    });
+  }
+
+  const edges = [
+    [[270, R("sesiones",2)], [335, R("sesiones",2)], [335, 72], [400, 72]],
+    [[400, R("integrantes_tarea",1)], [360, R("integrantes_tarea",1)], [360, 80], [400, 80]],
+    [[820, R("materias",2)], [735, R("materias",2)], [735, 72], [650, 72]],
+    [[820, R("tareas",5)], [705, R("tareas",5)], [705, 80], [650, 80]],
+    [[650, R("integrantes_tarea",0)], [770, R("integrantes_tarea",0)], [770, R("tareas",0)], [820, R("tareas",0)]],
+    [[1070, R("tareas",6)], [1095, R("tareas",6)], [1095, R("materias",0)], [1060, R("materias",0)]]
+  ];
+  const ones = new Set();
+  edges.forEach(pts => {
+    el("path", {class:"rl-edge", d:"M" + pts.map(p => p.join(",")).join(" L"), "marker-end":"url(#rlh)"}, ge);
+    const [a, b] = pts, dir = Math.sign(b[0] - a[0]) || 1;
+    el("text", {class:"rl-card", x:a[0] + dir * 9, y:a[1] - 6, "text-anchor":"middle"}, ge, "N");
+    const [c, d] = pts.slice(-2), dir2 = Math.sign(d[0] - c[0]) || 1;
+    if (ones.has(d[0])) return;          // dos flechas llegan a la misma PK: un solo "1"
+    ones.add(d[0]);
+    const top = Math.min(...pts.filter(p => p[0] === d[0] || p[0] === c[0]).map(p => p[1]));
+    el("text", {class:"rl-card", x:d[0] - dir2 * 16, y:Math.min(d[1], top) - 8, "text-anchor":"middle"}, ge, "1");
+  });
+  el("text", {class:"rl-legend", x:40, y:220}, ge, "materias: (usuario_id, nombre) es UNIQUE,");
+  el("text", {class:"rl-legend", x:40, y:238}, ge, "un alumno no repite el nombre de una materia.");
+  el("text", {class:"rl-legend", x:40, y:268}, ge, "integrantes_tarea: PK compuesta");
+  el("text", {class:"rl-legend", x:40, y:286}, ge, "(tarea_id, usuario_id).");
+})();
+
+/* ---------- Reto de cardinalidad ---------- */
+(function(){
+  const Q = [
+    ["Un alumno abre sesión en varios equipos; cada sesión es de un solo alumno.", "1 : N", "La FK va en el lado N: <code>sesiones.usuario_id</code>."],
+    ["Un alumno participa en muchas tareas en equipo y cada tarea tiene varios alumnos.", "N : M", "Necesita tabla intermedia: <code>integrantes_tarea</code>."],
+    ["Cada alumno tiene una sola credencial escolar y cada credencial es de un solo alumno.", "1 : 1", "La FK puede ir en cualquiera de las dos tablas, con restricción UNIQUE; muchas veces conviene que sean una sola tabla."],
+    ["En una materia hay muchas tareas; cada tarea es de una materia.", "1 : N", "La FK va en tareas: <code>tareas.materia_id</code>."],
+    ["Un docente imparte varias materias y una materia la pueden impartir varios docentes.", "N : M", "Tabla intermedia, por ejemplo <code>imparte (docente_id, materia_id)</code>, donde podría ir el grupo o el horario."]
+  ];
+  const OPTS = ["1 : 1", "1 : N", "N : M"];
+  const quiz = document.getElementById("quiz"), score = document.getElementById("score");
+  let ok = 0, done = 0;
+  quiz.innerHTML = Q.map((q, i) => `<div class="k-q" data-i="${i}"><p>${q[0]}</p><div class="k-opts">${OPTS.map(o => `<button type="button" data-o="${o}">${o}</button>`).join("")}</div><div class="k-fb" hidden></div></div>`).join("");
+  quiz.addEventListener("click", e => {
+    const b = e.target.closest("button[data-o]"); if (!b || b.disabled) return;
+    const card = b.closest(".k-q"), q = Q[+card.dataset.i], right = b.dataset.o === q[1];
+    card.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.o === q[1]) x.classList.add("right"); });
+    if (!right) b.classList.add("wrong");
+    const fb = card.querySelector(".k-fb"); fb.hidden = false;
+    fb.innerHTML = `<b>${right ? "Correcto." : "Es " + q[1] + "."}</b> ${q[2]}`;
+    done++; if (right) ok++;
+    score.textContent = `Aciertos: ${ok} de ${done}` + (done === Q.length ? " · reto completo" : "");
+  });
+})();
+
+/* ---------- Lista de pasos ---------- */
+(function(){
+  const KEY = "modelo-mis-tareas-pasos";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  document.querySelectorAll("#check input").forEach(i => {
+    i.checked = !!saved[i.id];
+    i.addEventListener("change", () => { saved[i.id] = i.checked; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} });
+  });
+})();
+
+/* ---------- DBML ---------- */
+(function(){
+  const dbml = `// Mis Tareas · modelo relacional
+Table usuarios {
+  id int [pk, increment]
+  nombre nvarchar(100) [not null]
+  correo nvarchar(150) [not null, unique]
+  password_hash nvarchar(255) [not null]
+  fecha_alta datetime2 [not null]
+  dias_aviso int [not null, default: 1, note: 'HU-09']
+}
+
+Table sesiones {
+  id int [pk, increment]
+  token_hash char(64) [not null, unique]
+  usuario_id int [not null, ref: > usuarios.id]
+  creada datetime2 [not null]
+}
+
+Table materias {
+  id int [pk, increment]
+  nombre nvarchar(80) [not null]
+  usuario_id int [not null, ref: > usuarios.id]
+  indexes {
+    (usuario_id, nombre) [unique]
+  }
+}
+
+Table tareas {
+  id int [pk, increment]
+  titulo nvarchar(150) [not null]
+  descripcion nvarchar(500)
+  fecha_entrega date [not null]
+  es_equipo bit [not null, default: 0]
+  creada_por int [not null, ref: > usuarios.id]
+  materia_id int [ref: > materias.id]
+  fecha_alta datetime2 [not null]
+}
+
+Table integrantes_tarea {
+  tarea_id int [not null, ref: > tareas.id]
+  usuario_id int [not null, ref: > usuarios.id]
+  entregada bit [not null, default: 0]
+  fecha_entregada datetime2
+  indexes {
+    (tarea_id, usuario_id) [pk]
+  }
+}`;
+  const pre = document.getElementById("dbml");
+  pre.textContent = dbml;
+  document.getElementById("copy").addEventListener("click", () => {
+    const msg = document.getElementById("copymsg");
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Texto seleccionado: cópialo con Ctrl + C."; };
+    try {
+      navigator.clipboard.writeText(dbml).then(() => { msg.textContent = "Copiado."; }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
+
+</body>
+</html>
