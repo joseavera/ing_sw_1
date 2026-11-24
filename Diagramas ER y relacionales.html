@@ -1,0 +1,489 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Diagramas ER y relacionales</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="base.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: columna de 1040px; cada ejemplo muestra el ER arriba, la regla aplicada en medio y el relacional abajo */
+:root{
+  --bg:#f6f4f7; --surface:#ffffff; --sunk:#efebf1; --ink:#1c1620; --muted:#62586a; --line:#e2dbe6;
+  --accent:#490b58; --accent-ink:#ffffff; --accent-soft:#f1e7f4;
+  --bd:#0d7467; --bd-soft:#dcf2ee;
+  --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fde2e2;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-code:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141017; --surface:#1c1720; --sunk:#241e29; --ink:#eee8f1; --muted:#a79dae; --line:#332a39;
+    --accent:#d3a6e2; --accent-ink:#1c0f22; --accent-soft:#2e2136;
+    --bd:#5ad3c1; --bd-soft:#12322e;
+    --ok:#4ade80; --ok-soft:#14301f; --bad:#f87171; --bad-soft:#3a1717;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141017; --surface:#1c1720; --sunk:#241e29; --ink:#eee8f1; --muted:#a79dae; --line:#332a39;
+  --accent:#d3a6e2; --accent-ink:#1c0f22; --accent-soft:#2e2136;
+  --bd:#5ad3c1; --bd-soft:#12322e;
+  --ok:#4ade80; --ok-soft:#14301f; --bad:#f87171; --bad-soft:#3a1717;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.k-wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0;color:var(--ink)}
+h2{font-size:clamp(1.4rem,2.6vw,1.85rem);font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+code{font-family:var(--f-code);font-size:.88em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+.k-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.k-logo{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.k-eyebrow{font-family:var(--f-display);font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.k-hero{display:grid;gap:16px;padding-block:20px 4px}
+.k-hero h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.01em}
+.k-lead{max-width:68ch;color:var(--muted);font-size:1.05rem}
+.k-agenda{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:8px}
+.k-agenda div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.k-agenda b{display:block;font-family:var(--f-display);font-size:1.05rem}
+.k-agenda span{font-size:.86rem;color:var(--muted)}
+.k-agenda div:nth-child(2){border-color:var(--accent);background:var(--accent-soft)}
+
+.k-sec{margin-top:48px;display:grid;gap:14px;scroll-margin-top:16px}
+.k-intro{max-width:70ch;color:var(--muted)}
+.k-step{font-family:var(--f-code);font-size:.8rem;color:var(--accent);font-weight:600}
+.k-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+
+/* Piezas */
+.k-pieces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k-pieces > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.k-pieces .lbl{font-family:var(--f-display);font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.k-piece{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.k-piece svg{width:96px;height:44px}
+.k-piece p{font-size:.94rem}
+.k-piece p b{font-family:var(--f-display)}
+
+/* Receta */
+.k-recipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;counter-reset:r}
+.k-recipe li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;align-content:start;counter-increment:r}
+.k-recipe li::before{content:counter(r);font-family:var(--f-display);font-weight:700;font-size:1.4rem;color:var(--accent);line-height:1}
+.k-recipe b{font-family:var(--f-display);font-size:.98rem}
+.k-recipe span{font-size:.86rem;color:var(--muted)}
+
+/* Ejemplos */
+.k-ex{display:grid;gap:12px}
+.k-story{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.98rem}
+.k-diagram{overflow-x:auto;padding:10px}
+.k-diagram svg{display:block;width:100%;height:auto;min-width:640px}
+.k-tag{font-family:var(--f-display);font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.k-rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;background:var(--bd-soft);border-radius:10px;padding:10px 14px}
+.k-rule .arrow{font-family:var(--f-display);font-weight:700;color:var(--bd);font-size:1.2rem;line-height:1.3}
+.k-rule p{font-size:.95rem}
+.k-rule p b{color:var(--bd)}
+.k-reads{margin:0;padding-left:20px;display:grid;gap:2px;font-size:.95rem}
+.k-reads b{font-family:var(--f-display);color:var(--accent)}
+
+.er-line{stroke:var(--ink);stroke-width:1.6;fill:none}
+.er-line.att{stroke:var(--muted);stroke-width:1.2}
+.er-ent rect{fill:var(--surface);stroke:var(--accent);stroke-width:2.2}
+.er-ent text{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--ink)}
+.er-rel polygon{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.er-rel text{font-family:var(--f-body);font-style:italic;font-size:13px;fill:var(--ink)}
+.er-att ellipse{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.er-att text{font-family:var(--f-code);font-size:11.5px;fill:var(--ink)}
+.er-att.pk text{text-decoration:underline;font-weight:600}
+.er-att.ra ellipse{stroke:var(--accent);stroke-dasharray:4 3}
+.er-card{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--accent)}
+
+.rl-box{fill:var(--surface);stroke:var(--line);stroke-width:1.4}
+.rl-head{fill:var(--accent)}
+.rl-head.mid{fill:var(--bd)}
+.rl-name{font-family:var(--f-code);font-weight:600;font-size:13.5px;fill:var(--accent-ink)}
+.rl-col{font-family:var(--f-code);font-size:12px;fill:var(--ink)}
+.rl-type{font-family:var(--f-code);font-size:11px;fill:var(--muted)}
+.rl-key{font-family:var(--f-code);font-size:10px;font-weight:600}
+.rl-key.pk{fill:var(--accent)}.rl-key.fk{fill:var(--bd)}
+.rl-sep{stroke:var(--line);stroke-width:1}
+.rl-pkrow{fill:var(--accent-soft)}
+.rl-fkrow{fill:var(--bd-soft)}
+.rl-edge{fill:none;stroke:var(--bd);stroke-width:1.8}
+.rl-edge-head{fill:var(--bd)}
+.rl-card{font-family:var(--f-display);font-weight:700;font-size:12.5px;fill:var(--bd)}
+
+/* Tips */
+.k-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.k-tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.k-tip b{font-family:var(--f-display)}
+.k-tip p{font-size:.92rem;color:var(--muted)}
+.k-tip .ex{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-code);font-size:.8rem}
+.k-tip .yes{color:var(--ok)}.k-tip .no{color:var(--bad);text-decoration:line-through}
+
+/* Reto */
+.k-quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.k-q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.k-q p b{font-family:var(--f-display)}
+.k-opts{display:flex;flex-wrap:wrap;gap:6px}
+.k-opts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 12px;font-family:var(--f-code);font-size:.85rem}
+.k-opts button:hover:not(:disabled){border-color:var(--accent)}
+.k-opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.k-opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.k-opts button:disabled{cursor:default}
+.k-fb{font-size:.9rem;color:var(--muted)}
+.k-fb b{color:var(--ink)}
+.k-score{font-family:var(--f-display);font-weight:600}
+
+/* Preguntas */
+.k-qs{display:grid;gap:10px;counter-reset:q}
+.k-qs details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k-qs summary{cursor:pointer;font-weight:600;display:flex;gap:12px;list-style:none}
+.k-qs summary::-webkit-details-marker{display:none}
+.k-qs summary::before{counter-increment:q;content:counter(q);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:.9rem}
+.k-qs .q{flex:1;min-width:0}
+.k-qs .hint{font-size:.82rem;color:var(--accent);font-weight:500;white-space:nowrap;align-self:center}
+.k-qs details[open] .hint{visibility:hidden}
+.k-qs .ans{margin-top:10px;padding:10px 14px 0 40px;color:var(--muted);border-top:1px dashed var(--line)}
+.k-qs .ans b{color:var(--ink)}
+
+/* Cierre */
+.k-close{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k-close > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.k-close > div:first-child{background:var(--accent-soft);border-color:var(--accent)}
+.k-close h3{font-size:1rem}
+.k-close ul{margin:0;padding-left:18px;font-size:.94rem;color:var(--muted);display:grid;gap:4px}
+.k-close ul b{color:var(--ink)}
+
+.k-foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:.9rem}
+
+@media (max-width:860px){
+  .k-agenda,.k-pieces,.k-tips,.k-close{grid-template-columns:minmax(0,1fr)}
+  .k-recipe{grid-template-columns:minmax(0,1fr)}
+  .k-recipe li{grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+  .k-recipe li::before{grid-row:span 2}
+  .k-qs .hint{display:none}
+}
+</style>
+
+<div class="k-wrap">
+
+<header class="k-head">
+  <img class="k-logo" src="imagen1.png" alt="" onerror="this.remove()">
+  <div class="k-eyebrow">Daily Scrum · martes 24 de noviembre de 2026 · Guía rápida</div>
+</header>
+
+<section class="k-hero">
+  <h1>Diagramas ER y relacionales</h1>
+  <p class="k-lead">Lo mínimo para hacer bien los diagramas de su proyecto integrador: las piezas, una receta de 5 pasos y dos ejemplos resueltos de principio a fin.</p>
+  <div class="k-agenda" aria-label="Agenda de 15 minutos">
+    <div><b>3 min</b><span>Ronda: ¿qué hice?, ¿qué haré hoy?, ¿qué me bloquea?</span></div>
+    <div><b>9 min · Guía rápida</b><span>Piezas → receta → tienda → gimnasio → tips.</span></div>
+    <div><b>3 min</b><span>Mini reto y preguntas.</span></div>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="k-sec">
+  <div class="k-step">1 · Las piezas</div>
+  <h2>Tres figuras en el ER, tres conceptos en el relacional</h2>
+  <div class="k-pieces">
+    <div>
+      <span class="lbl">Diagrama entidad-relación</span>
+      <div class="k-piece">
+        <svg viewBox="0 0 96 44" aria-hidden="true"><g class="er-ent"><rect x="4" y="8" width="88" height="28" rx="3"/><text x="48" y="27" text-anchor="middle" style="font-size:12px">CLIENTE</text></g></svg>
+        <p><b>Entidad</b> (rectángulo): algo de lo que guardamos datos. Sustantivo en singular.</p>
+      </div>
+      <div class="k-piece">
+        <svg viewBox="0 0 96 44" aria-hidden="true"><g class="er-rel"><polygon points="6,22 48,4 90,22 48,40"/><text x="48" y="26" text-anchor="middle">compra</text></g></svg>
+        <p><b>Relación</b> (rombo): cómo se conectan dos entidades. Siempre un verbo.</p>
+      </div>
+      <div class="k-piece">
+        <svg viewBox="0 0 96 44" aria-hidden="true"><g class="er-att pk"><ellipse cx="48" cy="22" rx="42" ry="16"/><text x="48" y="26" text-anchor="middle">id_cliente</text></g></svg>
+        <p><b>Atributo</b> (óvalo): un dato de la entidad. Subrayado si identifica a cada uno.</p>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Modelo relacional</span>
+      <div class="k-piece">
+        <svg viewBox="0 0 96 44" aria-hidden="true"><rect class="rl-box" x="4" y="4" width="88" height="36" rx="5"/><path class="rl-head" d="M4,18 V9 Q4,4 9,4 H87 Q92,4 92,9 V18 Z"/><text class="rl-name" x="12" y="15" style="font-size:10px">clientes</text><line class="rl-sep" x1="4" x2="92" y1="29" y2="29"/></svg>
+        <p><b>Tabla</b>: cada entidad se vuelve una tabla; cada atributo, una columna.</p>
+      </div>
+      <div class="k-piece">
+        <svg viewBox="0 0 96 44" aria-hidden="true"><rect class="rl-pkrow" x="4" y="10" width="88" height="24" rx="4"/><text class="rl-key pk" x="10" y="26">PK</text><text class="rl-col" x="32" y="26" style="font-size:11px">id_cliente</text></svg>
+        <p><b>Llave primaria (PK)</b>: identifica cada fila. Nunca se repite.</p>
+      </div>
+      <div class="k-piece">
+        <svg viewBox="0 0 96 44" aria-hidden="true"><rect class="rl-fkrow" x="4" y="10" width="88" height="24" rx="4"/><text class="rl-key fk" x="10" y="26">FK</text><text class="rl-col" x="32" y="26" style="font-size:11px">id_cliente</text></svg>
+        <p><b>Llave foránea (FK)</b>: copia de la PK de otra tabla. Así se guarda la relación.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="k-sec">
+  <div class="k-step">2 · La receta</div>
+  <h2>Cinco pasos, siempre en este orden</h2>
+  <ol class="k-recipe">
+    <li><b>Sustantivos</b><span>De tus historias de usuario saca los sustantivos: son tus entidades.</span></li>
+    <li><b>Verbos</b><span>Busca qué verbo une a dos sustantivos: es la relación.</span></li>
+    <li><b>Atributos</b><span>Anota los datos de cada entidad y subraya el identificador.</span></li>
+    <li><b>Cardinalidad</b><span>Lee la relación en los dos sentidos: 1:1, 1:N o N:M.</span></li>
+    <li><b>Convertir</b><span>1:N → FK en el lado N. N:M → tabla intermedia.</span></li>
+  </ol>
+</section>
+
+<!-- 3 -->
+<section class="k-sec">
+  <div class="k-step">3 · Ejemplo 1</div>
+  <h2>Tienda: cliente y producto</h2>
+  <div class="k-ex">
+    <p class="k-story">«Como encargado de la tienda, quiero registrar qué productos compra cada cliente, en qué fecha y cuántas piezas, para saber qué se vende más.»</p>
+    <ol class="k-reads">
+      <li>Sustantivos: <b>CLIENTE</b> y <b>PRODUCTO</b>. Verbo: <b>compra</b>.</li>
+      <li>Un cliente compra <b>muchos</b> productos. Un producto lo compran <b>muchos</b> clientes. Entonces es <b>N : M</b>.</li>
+      <li>La fecha y la cantidad no son del cliente ni del producto: son <b>de la compra</b> (óvalos punteados).</li>
+    </ol>
+    <span class="k-tag">Diagrama entidad-relación</span>
+    <div class="k-panel k-diagram"><svg id="er1" viewBox="0 0 820 360" role="img" aria-label="CLIENTE compra PRODUCTO, cardinalidad N a M, la relación tiene los atributos fecha y cantidad."></svg></div>
+    <div class="k-rule"><span class="arrow">→</span><p><b>N : M se convierte en tabla intermedia.</b> Nace la tabla <code>compras</code> con una FK hacia cada lado. La fecha y la cantidad se van a esa tabla.</p></div>
+    <span class="k-tag">Modelo relacional</span>
+    <div class="k-panel k-diagram"><svg id="rl1" viewBox="0 0 820 230" role="img" aria-label="Tablas clientes, compras y productos. compras.id_cliente apunta a clientes; compras.id_producto apunta a productos."></svg></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="k-sec">
+  <div class="k-step">4 · Ejemplo 2</div>
+  <h2>Gimnasio: socio, membresía y pago</h2>
+  <div class="k-ex">
+    <p class="k-story">«Como recepcionista, quiero saber qué membresía tiene cada socio y registrar sus pagos, para saber quién está al corriente.»</p>
+    <ol class="k-reads">
+      <li>Sustantivos: <b>SOCIO</b>, <b>MEMBRESIA</b> y <b>PAGO</b>. Verbos: <b>contrata</b> y <b>realiza</b>.</li>
+      <li>Un socio contrata <b>una</b> membresía (Mensual, Anual…). Una membresía la contratan <b>muchos</b> socios. Entonces es <b>1 : N</b>.</li>
+      <li>Un socio realiza <b>muchos</b> pagos. Cada pago es de <b>un</b> socio. Entonces es <b>1 : N</b>.</li>
+    </ol>
+    <span class="k-tag">Diagrama entidad-relación</span>
+    <div class="k-panel k-diagram"><svg id="er2" viewBox="0 0 820 470" role="img" aria-label="MEMBRESIA contrata SOCIO con cardinalidad 1 a N; SOCIO realiza PAGO con cardinalidad 1 a N."></svg></div>
+    <div class="k-rule"><span class="arrow">→</span><p><b>1 : N se convierte en FK del lado N.</b> No nace tabla nueva. <code>socios</code> recibe <code>id_membresia</code> y <code>pagos</code> recibe <code>id_socio</code>. Fíjate: en la primera relación el lado N es SOCIO y en la segunda es PAGO.</p></div>
+    <span class="k-tag">Modelo relacional</span>
+    <div class="k-panel k-diagram"><svg id="rl2" viewBox="0 0 820 230" role="img" aria-label="Tablas membresias, socios y pagos. socios.id_membresia apunta a membresias; pagos.id_socio apunta a socios."></svg></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="k-sec">
+  <div class="k-step">5 · Tips</div>
+  <h2>Ocho tips que evitan el 90 % de las correcciones</h2>
+  <div class="k-tips">
+    <div class="k-tip"><b>1. Entidad en singular, tabla en plural</b><p>En el ER es una cosa; en el relacional, la colección.</p><div class="ex"><span class="yes">CLIENTE → clientes</span></div></div>
+    <div class="k-tip"><b>2. La relación siempre es un verbo</b><p>Si no encuentras el verbo, quizá no hay relación.</p><div class="ex"><span class="yes">compra, realiza, contrata</span><span class="no">cliente-producto</span></div></div>
+    <div class="k-tip"><b>3. Lee la cardinalidad en los dos sentidos</b><p>«Un socio realiza muchos pagos» y «un pago es de un socio». Solo con las dos lecturas sale 1 : N.</p></div>
+    <div class="k-tip"><b>4. Toda tabla tiene PK numérica</b><p>El nombre se repite; un número consecutivo no.</p><div class="ex"><span class="yes">id_socio</span><span class="no">nombre como PK</span></div></div>
+    <div class="k-tip"><b>5. En 1 : N, la FK va en el lado N</b><p>El pago "recuerda" a su socio; el socio no guarda la lista de pagos.</p><div class="ex"><span class="yes">pagos.id_socio</span><span class="no">socios.id_pago</span></div></div>
+    <div class="k-tip"><b>6. N : M siempre lleva tabla intermedia</b><p>Si la tabla intermedia puede repetir la misma pareja (el mismo cliente compra el mismo producto otro día), dale su propio id.</p></div>
+    <div class="k-tip"><b>7. Un solo dato por celda</b><p>Una lista separada por comas es una relación disfrazada.</p><div class="ex"><span class="no">productos = "3, 7, 9"</span></div></div>
+    <div class="k-tip"><b>8. No guardes lo que se calcula</b><p>Se calcula al consultar y nunca queda desactualizado.</p><div class="ex"><span class="no">total</span><span class="yes">precio × cantidad</span><span class="no">fecha_vence</span><span class="yes">fecha_pago + duracion_dias</span></div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="k-sec">
+  <div class="k-step">6 · Mini reto</div>
+  <h2>¿Dónde va la llave foránea?</h2>
+  <div class="k-quiz" id="quiz"></div>
+  <div class="k-score" id="score"></div>
+</section>
+
+<!-- 7 -->
+<section class="k-sec">
+  <div class="k-step">7 · Preguntas</div>
+  <h2>Para comentar en la Daily</h2>
+  <div class="k-qs">
+    <details><summary><span class="q">En la tienda, ¿por qué <code>fecha</code> y <code>cantidad</code> no están en <code>clientes</code> ni en <code>productos</code>?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Porque dependen de <b>las dos</b> cosas a la vez: de quién compró y de qué compró. Son atributos de la relación <i>compra</i>, y por eso viven en la tabla intermedia <code>compras</code>.</div></details>
+    <details><summary><span class="q">En el gimnasio, ¿por qué no hay una tabla intermedia entre socio y membresía?</span><span class="hint">Ver respuesta</span></summary>
+      <div class="ans">Porque la relación es <b>1 : N</b>: cada socio tiene una sola membresía. Basta con la FK <code>socios.id_membresia</code>. La tabla intermedia solo aparece en N : M. Si un socio pudiera tener varias membresías al mismo tiempo, sí haría falta.</div></details>
+    <details><summary><span class="q">¿Qué entidades y qué verbos tiene su proyecto integrador?</span><span class="hint">Ver ejemplo</span></summary>
+      <div class="ans">Cada quien dice en voz alta <b>2 entidades y 1 verbo</b> de su proyecto, y el equipo adivina la cardinalidad. Ejemplo: «PACIENTE agenda CITA» → un paciente agenda muchas citas; cada cita es de un paciente → <b>1 : N</b>, FK en <code>citas</code>.</div></details>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="k-sec">
+  <div class="k-step">8 · Cierre</div>
+  <h2>Lo que se llevan hoy</h2>
+  <div class="k-close">
+    <div>
+      <h3>Lo que aprendieron</h3>
+      <ul>
+        <li>Las piezas: <b>entidad, relación, atributo</b> en el ER; <b>tabla, PK, FK</b> en el relacional.</li>
+        <li>La receta de <b>5 pasos</b>, de las historias de usuario a las tablas.</li>
+        <li>Las dos conversiones clave: <b>1 : N → FK</b> y <b>N : M → tabla intermedia</b>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Para qué sirve</h3>
+      <ul>
+        <li>Para diseñar la base antes de programar, cuando cambiarla todavía es barato.</li>
+        <li>Para explicarle al cliente qué datos va a guardar su sistema, con un dibujo que entiende.</li>
+        <li>Para que todo el equipo programe sobre las mismas tablas y con los mismos nombres.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Dónde se usa en el trabajo</h3>
+      <ul>
+        <li>Puntos de venta, gimnasios, clínicas, escuelas: los ejemplos de hoy son sistemas que se venden a negocios reales.</li>
+        <li>Es lo primero que se revisa en un proyecto con base de datos, y una pregunta común en entrevistas técnicas.</li>
+        <li>Herramientas habituales: dbdiagram.io, draw.io, MySQL Workbench y SQL Server Management Studio.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="k-foot">
+  <span>Guía rápida · Diagramas ER y relacionales</span>
+  <span>Mtro. José Armando Vera Rodríguez</span>
+</footer>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- Dibujo de ER (notación de Chen) ---------- */
+function drawER(id, spec){
+  const svg = document.getElementById(id), EW = 140, EH = 48, DW = 64, DH = 32;
+  const gl = el("g", {}, svg), gs = el("g", {}, svg), gc = el("g", {}, svg);
+  function att(name, p, center, cls){
+    el("line", {class:"er-line att", x1:center[0], y1:center[1], x2:p[0], y2:p[1]}, gl);
+    const g = el("g", {class:"er-att " + (cls || "")}, gs);
+    el("ellipse", {cx:p[0], cy:p[1], rx:Math.max(34, name.length * 3.7 + 14), ry:16}, g);
+    el("text", {x:p[0], y:p[1] + 4, "text-anchor":"middle"}, g, name);
+  }
+  function card(entP, relP, label){
+    const dx = relP[0] - entP[0], dy = relP[1] - entP[1], len = Math.hypot(dx, dy);
+    const t = Math.min((EW/2 + 16) / Math.abs(dx || 1e-9), (EH/2 + 16) / Math.abs(dy || 1e-9));
+    const x = entP[0] + dx * t, y = entP[1] + dy * t, nx = -dy / len, ny = dx / len;
+    el("text", {class:"er-card", x:x + nx * 12, y:y + ny * 12 + 5, "text-anchor":"middle"}, gc, label);
+  }
+  spec.rels.forEach(r => {
+    [r.a, r.b].forEach(([e, c]) => {
+      const ep = spec.ents[e].p;
+      el("line", {class:"er-line", x1:ep[0], y1:ep[1], x2:r.p[0], y2:r.p[1]}, gl);
+      card(ep, r.p, c);
+    });
+    (r.attrs || []).forEach(([n, p]) => att(n, p, r.p, "ra"));
+  });
+  for (const e in spec.ents) spec.ents[e].attrs.forEach(([n, p, pk]) => att(n, p, spec.ents[e].p, pk ? "pk" : ""));
+  spec.rels.forEach(r => {
+    const g = el("g", {class:"er-rel"}, gs), [x, y] = r.p;
+    el("polygon", {points:`${x-DW},${y} ${x},${y-DH} ${x+DW},${y} ${x},${y+DH}`}, g);
+    el("text", {x, y:y + 4, "text-anchor":"middle"}, g, r.n);
+  });
+  for (const e in spec.ents){
+    const [x, y] = spec.ents[e].p, g = el("g", {class:"er-ent"}, gs);
+    el("rect", {x:x - EW/2, y:y - EH/2, width:EW, height:EH, rx:4}, g);
+    el("text", {x, y:y + 5, "text-anchor":"middle"}, g, e);
+  }
+}
+
+/* ---------- Dibujo de modelo relacional ---------- */
+function drawRel(id, T, edges){
+  const svg = document.getElementById(id), HH = 34, RH = 26;
+  const ge = el("g", {}, svg), gt = el("g", {}, svg);
+  el("defs", {}, svg).innerHTML = `<marker id="${id}h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rl-edge-head" d="M0,0 L10,5 L0,10 z"/></marker>`;
+  const R = (t, i) => T[t].y + HH + i * RH + RH / 2;
+  for (const name in T){
+    const t = T[name], h = HH + t.cols.length * RH, g = el("g", {}, gt);
+    el("rect", {class:"rl-box", x:t.x, y:t.y, width:t.w, height:h, rx:8}, g);
+    el("path", {class:"rl-head" + (t.mid ? " mid" : ""), d:`M${t.x},${t.y + HH} V${t.y + 8} Q${t.x},${t.y} ${t.x + 8},${t.y} H${t.x + t.w - 8} Q${t.x + t.w},${t.y} ${t.x + t.w},${t.y + 8} V${t.y + HH} Z`}, g);
+    el("text", {class:"rl-name", x:t.x + 12, y:t.y + 22}, g, name);
+    if (t.mid) el("text", {class:"rl-name", x:t.x + t.w - 10, y:t.y + 22, "text-anchor":"end", style:"font-size:10.5px;font-weight:400"}, g, "tabla intermedia");
+    t.cols.forEach(([c, ty, k], i) => {
+      const y = t.y + HH + i * RH;
+      if (k === "PK") el("rect", {class:"rl-pkrow", x:t.x + 1, y, width:t.w - 2, height:RH}, g);
+      if (k === "FK") el("rect", {class:"rl-fkrow", x:t.x + 1, y, width:t.w - 2, height:RH}, g);
+      if (i > 0) el("line", {class:"rl-sep", x1:t.x, x2:t.x + t.w, y1:y, y2:y}, g);
+      if (k) el("text", {class:"rl-key " + k.toLowerCase(), x:t.x + 10, y:y + 17}, g, k);
+      el("text", {class:"rl-col", x:t.x + 38, y:y + 17}, g, c);
+      el("text", {class:"rl-type", x:t.x + t.w - 10, y:y + 17, "text-anchor":"end"}, g, ty);
+    });
+  }
+  edges.forEach(([from, fi, side, to]) => {
+    const f = T[from], t = T[to];
+    const x1 = side === "L" ? f.x : f.x + f.w, x2 = side === "L" ? t.x + t.w : t.x;
+    const xm = (x1 + x2) / 2, y1 = R(from, fi), y2 = R(to, 0);
+    el("path", {class:"rl-edge", d:`M${x1},${y1} L${xm},${y1} L${xm},${y2} L${x2},${y2}`, "marker-end":`url(#${id}h)`}, ge);
+    const d = side === "L" ? -1 : 1;
+    el("text", {class:"rl-card", x:x1 + d * 9, y:y1 - 6, "text-anchor":"middle"}, ge, "N");
+    el("text", {class:"rl-card", x:x2 - d * 14, y:y2 - 7, "text-anchor":"middle"}, ge, "1");
+  });
+}
+
+/* Ejemplo 1 · Tienda */
+drawER("er1", {
+  ents: {
+    CLIENTE:  {p:[170,180], attrs:[["id_cliente",[95,70],1],["nombre",[245,70]],["correo",[90,290]],["telefono",[235,295]]]},
+    PRODUCTO: {p:[650,180], attrs:[["id_producto",[575,70],1],["nombre",[730,70]],["precio",[585,295]],["existencia",[730,290]]]}
+  },
+  rels: [{n:"compra", p:[410,180], a:["CLIENTE","N"], b:["PRODUCTO","M"], attrs:[["fecha",[360,295]],["cantidad",[465,295]]]}]
+});
+drawRel("rl1", {
+  clientes:  {x:20,  y:20, w:220, cols:[["id_cliente","INT","PK"],["nombre","VARCHAR(80)",""],["correo","VARCHAR(120)",""],["telefono","VARCHAR(15)",""]]},
+  compras:   {x:300, y:20, w:220, mid:1, cols:[["id_compra","INT","PK"],["id_cliente","INT","FK"],["id_producto","INT","FK"],["fecha","DATE",""],["cantidad","INT",""]]},
+  productos: {x:580, y:20, w:220, cols:[["id_producto","INT","PK"],["nombre","VARCHAR(80)",""],["precio","DECIMAL(10,2)",""],["existencia","INT",""]]}
+}, [["compras", 1, "L", "clientes"], ["compras", 2, "R", "productos"]]);
+
+/* Ejemplo 2 · Gimnasio */
+drawER("er2", {
+  ents: {
+    MEMBRESIA: {p:[140,160], attrs:[["id_membresia",[85,60],1],["tipo",[220,60]],["precio",[75,255]],["duracion_dias",[210,262]]]},
+    SOCIO:     {p:[470,160], attrs:[["id_socio",[400,55],1],["nombre",[545,55]],["telefono",[655,130]],["fecha_inscripcion",[665,200]]]},
+    PAGO:      {p:[470,410], attrs:[["id_pago",[300,380],1],["monto",[300,440]],["fecha_pago",[650,380]],["metodo",[650,440]]]}
+  },
+  rels: [
+    {n:"contrata", p:[305,160], a:["MEMBRESIA","1"], b:["SOCIO","N"]},
+    {n:"realiza",  p:[470,285], a:["SOCIO","1"], b:["PAGO","N"]}
+  ]
+});
+drawRel("rl2", {
+  membresias: {x:20,  y:20, w:220, cols:[["id_membresia","INT","PK"],["tipo","VARCHAR(30)",""],["precio","DECIMAL(10,2)",""],["duracion_dias","INT",""]]},
+  socios:     {x:300, y:20, w:220, cols:[["id_socio","INT","PK"],["nombre","VARCHAR(80)",""],["telefono","VARCHAR(15)",""],["fecha_inscripcion","DATE",""],["id_membresia","INT","FK"]]},
+  pagos:      {x:580, y:20, w:220, cols:[["id_pago","INT","PK"],["monto","DECIMAL(10,2)",""],["fecha_pago","DATE",""],["metodo","VARCHAR(20)",""],["id_socio","INT","FK"]]}
+}, [["socios", 4, "L", "membresias"], ["pagos", 4, "L", "socios"]]);
+
+/* ---------- Mini reto ---------- */
+(function(){
+  const Q = [
+    ["<b>SOCIO</b> realiza <b>PAGO</b> (1 : N)", ["socios", "pagos", "tabla intermedia"], "pagos", "En el lado N: cada pago guarda <code>id_socio</code>."],
+    ["<b>MEMBRESIA</b> la contratan muchos <b>SOCIO</b> (1 : N)", ["membresias", "socios", "tabla intermedia"], "socios", "El lado N es SOCIO: <code>socios.id_membresia</code>."],
+    ["<b>CLIENTE</b> compra <b>PRODUCTO</b> (N : M)", ["clientes", "productos", "tabla intermedia"], "tabla intermedia", "En N : M ninguna de las dos puede guardar una lista: nace <code>compras</code> con las dos FK."],
+    ["<b>MAESTRO</b> imparte muchos <b>CURSO</b>; cada curso lo da un maestro", ["maestros", "cursos", "tabla intermedia"], "cursos", "Es 1 : N y el lado N es CURSO: <code>cursos.id_maestro</code>."]
+  ];
+  const quiz = document.getElementById("quiz"), score = document.getElementById("score");
+  let ok = 0, done = 0;
+  quiz.innerHTML = Q.map((q, i) => `<div class="k-q" data-i="${i}"><p>${q[0]}</p><div class="k-opts">${q[1].map(o => `<button type="button" data-o="${o}">${o}</button>`).join("")}</div><div class="k-fb" hidden></div></div>`).join("");
+  quiz.addEventListener("click", e => {
+    const b = e.target.closest("button[data-o]"); if (!b || b.disabled) return;
+    const card = b.closest(".k-q"), q = Q[+card.dataset.i], right = b.dataset.o === q[2];
+    card.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.o === q[2]) x.classList.add("right"); });
+    if (!right) b.classList.add("wrong");
+    const fb = card.querySelector(".k-fb"); fb.hidden = false;
+    fb.innerHTML = `<b>${right ? "Correcto." : "Va en " + q[2] + "."}</b> ${q[3]}`;
+    done++; if (right) ok++;
+    score.textContent = `Aciertos: ${ok} de ${done}` + (done === Q.length ? " · reto completo" : "");
+  });
+})();
+</script>
+
+</body></html>
